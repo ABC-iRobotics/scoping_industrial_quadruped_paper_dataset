@@ -13,6 +13,7 @@ data are in the root of this repository.
 
 | Folder | What it holds |
 |---|---|
+| `METHODS.md` | How the charting table was produced and how accurate the pipeline was measured to be: stages, models and parameters, validation design, and the agreement and accuracy tables. |
 | `data/charting_v2.xlsx` | The frozen charting table: one row per included study (108), final codes, controlled-vocabulary classes, the nine reporting-checklist items, and provenance columns (`code_source`, `correction`, `sector_source`, `optical_sensors_source`, `onboard_computer_source`, `fails_current_criteria`). |
 | `data/pipeline/` | Every human decision and model output that fed the table: signed codebooks, adjudication and re-adjudication logs, the blind validation coding (with the original codes before correction), full-text decisions, the title-scan recheck, the baseline eligibility audit, per-pass extraction records with their verbatim evidence quotations, and the files that amendments keep as retained (`rci_A_v1`, `*_B_qwen36`, `fte_A_v1`). |
 | `results/` | Agreement and accuracy tables, PRISMA counts, recall checks and the generated numbers, as CSV and XLSX. |
