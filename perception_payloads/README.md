@@ -1,31 +1,49 @@
 # Visual perception payloads on industrial quadruped robots: data and code
 
 Data and code of a PRISMA-ScR scoping review of the visual perception payloads
-(optical sensors and onboard compute) used on industrial quadruped robots, and
-of how completely studies report them. It extends the earlier SISY 2026 review
-whose data are in the root of this repository.
+(optical sensors and onboard computers) used on industrial quadruped robots, and
+of how fully studies report them. It extends the earlier SISY 2026 review whose
+data are in the root of this repository.
 
 - **Protocol and amendment log:** OSF, <https://osf.io/r8zs6/overview>, and
-  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A13).
+  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A17).
 - **Search strings as executed:** `protocol/round2_search_strategy.md`.
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `data/charting_v2.xlsx` | The frozen charting table: one row per included study (108), final codes, controlled-vocabulary classes, RCI, and provenance columns (`code_source`, `sector_source`, `optical_sensors_source`, `onboard_computer_source`, `fails_current_criteria`). |
+| `data/charting_v2.xlsx` | The frozen charting table: one row per included study (108), final codes, controlled-vocabulary classes, the nine reporting-checklist items, and provenance columns (`code_source`, `correction`, `sector_source`, `optical_sensors_source`, `onboard_computer_source`, `fails_current_criteria`). |
 | `data/pipeline/` | Every human decision and model output that fed the table: signed codebooks, adjudication and re-adjudication logs, the blind validation coding (with the original codes before correction), full-text decisions, the title-scan recheck, the baseline eligibility audit, per-pass extraction records with their verbatim evidence quotations, and the files that amendments keep as retained (`rci_A_v1`, `*_B_qwen36`, `fte_A_v1`). |
 | `results/` | Agreement and accuracy tables, PRISMA counts, recall checks and the generated numbers, as CSV and XLSX. |
-| `code/` | The scripts that produced every reported number (`scripts/00`–`54`) and the prompts with their sampling parameters. |
+| `code/` | The scripts that produced every reported number and figure (`scripts/00`–`56`) and the prompts with their sampling parameters. |
+
+## The reporting checklist and the `rci` columns
+
+The nine items were registered as the Reporting Completeness Index (RCI). Under
+amendment A14 they are reported as a nine-item reporting checklist: one by one,
+in two groups, and as the number of items each study reports. The items and
+their coding did not change, so the column names keep the registered prefix:
+
+- `rci1_platform_model` … `rci9_artifact`: the nine items (1 = reported).
+  Items 1–4 and 9 describe the system, items 5–8 the experiment.
+- `rci_total`: the number of items a study reports.
+- `rci3_compute_model`: item 3 under the strict reading of amendment A17, which
+  requires the exact computer model. It equals `rci3_strict`. `rci3_family`
+  keeps the reading under which a product family without its variant also
+  counts.
+- `correction`: codes the reviewer corrected after the data had been seen
+  (amendment A16), each with its reason.
 
 ## Reproducing the analysis
 
 `code/scripts/42_build_final.py` rebuilds the charting table from the pass
-records and the human decisions; `50_results.py`, `51_pipeline_accuracy.py`,
+records and the human decisions, including the corrections of A16 and the
+strict reading of A17. `50_results.py`, `51_pipeline_accuracy.py`,
 `52_tables.py` and `40_emit_numbers.py` regenerate every reported number from
-it. The extraction stages call a language-model endpoint without a random
-seed, so re-running them will not reproduce the model outputs exactly; the
-outputs used are included.
+it, and `56_tikz_figures.py` draws the figures as TikZ. The extraction stages
+call a language-model endpoint without a random seed, so re-running them will
+not reproduce the model outputs exactly; the outputs used are included.
 
 ## Not included
 
@@ -36,4 +54,5 @@ included).
 
 ## Licences
 
-Code: MIT. Data: CC BY 4.0 (see the licence files in the repository root).
+Code (`code/`): MIT, see [`../LICENSE`](../LICENSE). Data, results and protocol
+(`data/`, `results/`, `protocol/`): CC BY 4.0, see [`../data/LICENSE`](../data/LICENSE).

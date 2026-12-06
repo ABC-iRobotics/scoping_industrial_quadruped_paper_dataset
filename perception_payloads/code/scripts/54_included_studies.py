@@ -17,6 +17,7 @@ repeatable offline and the cache documents exactly what was fetched.
 from __future__ import annotations
 
 import importlib.util
+import html
 import json
 import re
 import time
@@ -45,7 +46,7 @@ SEC_SHORT = {"general_industrial": "Gen.", "construction": "Constr.", "mining": 
 
 
 def tex(s: str) -> str:
-    s = str(s)
+    s = html.unescape(str(s))
     for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("$", r"\$"), ("#", r"\#"),
                  ("_", r"\_"), ("{", r"\{"), ("}", r"\}"), ("~", r"\textasciitilde{}"), ("^", r"\^{}")):
         s = s.replace(a, b)
@@ -122,7 +123,9 @@ def main() -> None:
         comp = ", ".join(COMP_SHORT[c] for c in res.COMPUTE if c in row.computes) or "--"
         caps = "".join(v for k, v in CAP_SHORT.items() if res.yes(row[k])) or "--"
         sec = ", ".join(SEC_SHORT[s] for s in row.sectors) or "--"
-        rci = "--" if pd.isna(row.rci_total) else f"{int(row.rci_total)}"
+        # The checklist items the study reports, not their sum (amendment A14).
+        rci = "--" if pd.isna(row.rci_total) else (
+            ",".join(k[3] for k in sorted(res.RCI) if res.yes(row[k])) or "none")
         flag = r"$\dagger$" if res.yes(row.fails_current_criteria) else ""
         authors = [a.get("family", "") for a in (msg or {}).get("author", []) if a.get("family")] or \
             [a.split(",")[0].strip() for a in str(row.Author).split(";") if a.strip() and str(row.Author) != "nan"]
@@ -132,7 +135,7 @@ def main() -> None:
     (OUT / "bib_included.tex").write_text("\n\n".join(items) + "\n", encoding="utf-8")
     head = [r"\begin{longtable}{lllllll}", r"\toprule",
             r"\textbf{Study} & \textbf{Year} & \textbf{Sector} & \textbf{Modalities} & \textbf{Compute} & "
-            r"\textbf{Capabilities} & \textbf{RCI}\\", r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot"]
+            r"\textbf{Capabilities} & \textbf{Items}\\", r"\midrule", r"\endhead", r"\bottomrule", r"\endfoot"]
     (OUT / "tab_included.tex").write_text("\n".join(head + rows + [r"\end{longtable}"]) + "\n", encoding="utf-8")
     print(f"{len(items)} studies; crossref hits {sum(1 for v in cache.values() if v)} of {len(cache)} DOIs looked up")
 

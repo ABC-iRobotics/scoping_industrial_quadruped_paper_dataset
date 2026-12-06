@@ -19,9 +19,10 @@ DERIVED VARIABLES
     sector        sector_classes minus not_industrial. Sectors held by fewer
                   than OTHER_CUTOFF studies fold into "Other"; the cut-off is
                   set once here and reused by every sector-split figure.
-    specificity   derived from the final codes so that Fig. 5 and the RCI agree:
-                  model = RCI item 2 (or 3) is yes; modality = a class is
-                  reported but not at model level; unspecified = no class.
+    specificity   derived from the final codes so that Fig. 5 and the checklist
+                  agree: model = item 2 (or 3) is yes, i.e. a specific product
+                  is named; modality = a class is reported but no product;
+                  unspecified = no class.
 
 SENSITIVITY
     Every headline number is computed twice: for all readable studies and
@@ -67,11 +68,17 @@ SECTOR = {"general_industrial": "General industrial", "construction": "Construct
 CAPS = {"cap_slam_mapping": "SLAM / mapping", "cap_autonomous_navigation": "Autonomous navigation",
         "cap_obstacle_avoidance": "Obstacle avoidance", "cap_object_detection": "Object detection",
         "cap_instrument_reading": "Instrument reading", "cap_target_tracking": "Target tracking"}
-RCI = {"rci1_platform_model": "1 Platform model", "rci2_sensors_model": "2 Sensor model",
-       "rci3_compute_model": "3 Compute model", "rci4_middleware_version": "4 Middleware + version",
+# The nine reporting-checklist items (registered as the RCI). They are reported
+# item by item and in two groups, and never summed into a score, because the
+# items do not carry equal weight.
+RCI = {"rci1_platform_model": "1 Platform product", "rci2_sensors_model": "2 Sensor product",
+       "rci3_compute_model": "3 Computer product", "rci4_middleware_version": "4 Middleware version",
+       "rci9_artifact": "9 Own code or data",
        "rci5_algorithms_cited": "5 Algorithms cited", "rci6_parameters": "6 Parameters",
-       "rci7_eval_environment": "7 Test environment", "rci8_success_metric": "8 Success metric",
-       "rci9_artifact": "9 Own code/data"}
+       "rci7_eval_environment": "7 Test environment", "rci8_success_metric": "8 Success metric"}
+SYSTEM_ITEMS = ["rci1_platform_model", "rci2_sensors_model", "rci3_compute_model", "rci4_middleware_version",
+                "rci9_artifact"]
+EXPERIMENT_ITEMS = ["rci5_algorithms_cited", "rci6_parameters", "rci7_eval_environment", "rci8_success_metric"]
 
 # Chart ink and the validated ramps (dataviz reference palette, light mode;
 # figures print on white paper).
@@ -277,7 +284,7 @@ def fig5(d: pd.DataFrame, nums: dict) -> None:
     secs = sector_order(r)
     groups = [("All studies", r)] + [(SECTOR[s], r[r.sectors.map(lambda v: s in v)]) for s in secs]
     levels = ["unspecified", "modality", "model"]
-    names = {"unspecified": "Not reported", "modality": "Class only", "model": "Model named"}
+    names = {"unspecified": "Not reported", "modality": "Class only", "model": "Product named"}
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, field, title in ((axes[0], "sensor_spec", "(a) Optical sensors"),
                              (axes[1], "compute_spec", "(b) Onboard compute")):
@@ -307,56 +314,66 @@ def fig5(d: pd.DataFrame, nums: dict) -> None:
 def fig6(d: pd.DataFrame, nums: dict) -> None:
     r = d[d.readable & d.rci_total.notna()]
     n = len(r)
-    fig = plt.figure(figsize=(6.6, 4.9))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1, 1.5], wspace=0.55, hspace=0.55)
-    a, b, c = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
-    tot = r.rci_total.astype(int)
-    k = np.arange(0, 10)
-    a.bar(k, [int((tot == v).sum()) for v in k], width=0.7, color=BLUE[450], edgecolor="white", linewidth=0.8)
-    a.axvline(tot.median(), color=ACCENT, linewidth=1.2, linestyle=(0, (3, 2)))
-    a.text(tot.median() - 0.35, a.get_ylim()[1] * 0.97, f"median {tot.median():.0f}", color=INK2, fontsize=6.8,
-           ha="right", va="top")
-    a.set_xticks(k); a.set_xlabel("RCI (items reported of 9)"); a.set_ylabel("Studies")
-    a.yaxis.grid(True, color=GRID, linewidth=0.5); a.set_axisbelow(True)
-    a.set_title(f"(a) RCI (n = {n})", loc="left", color=INK)
-    items = list(RCI)
-    share = [100 * r[i].map(yes).mean() for i in items]
-    y = np.arange(len(items))[::-1]
-    b.barh(y, share, height=0.62, color=BLUE[450], edgecolor="white", linewidth=0.8)
-    strict = 100 * r["rci3_strict"].map(yes).mean()
-    yi3 = y[items.index("rci3_compute_model")]
-    b.plot([strict], [yi3], marker="|", markersize=11, markeredgewidth=1.6, color=ACCENT)
-    for yi, v, it in zip(y, share, items):
-        lab = f"{v:.0f}" + (f" (strict: {strict:.0f})" if it == "rci3_compute_model" else "")
-        b.text(v + 1.5, yi, lab, va="center", fontsize=6.6, color=INK2)
-    b.set_yticks(y, [RCI[i] for i in items], fontsize=6.8)
-    b.set_xlim(0, 110); b.set_xlabel("Studies reporting the item (%)")
-    b.xaxis.grid(True, color=GRID, linewidth=0.5); b.set_axisbelow(True); b.tick_params(axis="y", length=0)
-    b.set_title("(b) Per item", loc="left", color=INK)
     secs = sector_order(r)
-    rng = np.random.default_rng(20261028)
-    for j, s in enumerate(secs[::-1]):
-        vals = r.loc[r.sectors.map(lambda v: s in v), "rci_total"].astype(float).to_numpy()
-        c.scatter(vals + rng.uniform(-0.18, 0.18, len(vals)), np.full(len(vals), j) + rng.uniform(-0.2, 0.2, len(vals)),
-                  s=9, color=BLUE[450], alpha=0.75, linewidths=0)
-        c.plot([np.median(vals)] * 2, [j - 0.34, j + 0.34], color=ACCENT, linewidth=1.6)
-    c.set_yticks(range(len(secs)), [f"{SECTOR[s]} ({sum(1 for v in r.sectors if s in v)})" for s in secs[::-1]],
-                 fontsize=6.8)
-    c.set_xticks(range(0, 10)); c.set_xlim(-0.5, 9.5); c.set_xlabel("RCI (items reported of 9)")
-    c.xaxis.grid(True, color=GRID, linewidth=0.5); c.set_axisbelow(True); c.tick_params(axis="y", length=0)
-    c.set_title("(c) By sector (line = median)", loc="left", color=INK)
+    items = SYSTEM_ITEMS + EXPERIMENT_ITEMS
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.8, 3.1), sharey=True,
+                               gridspec_kw={"width_ratios": [1, 1.55], "wspace": 0.16})
+    # One empty row between the two groups keeps them visibly apart.
+    pos = {it: i for i, it in enumerate(SYSTEM_ITEMS)}
+    pos.update({it: len(SYSTEM_ITEMS) + 1 + i for i, it in enumerate(EXPERIMENT_ITEMS)})
+    y = {it: -pos[it] for it in items}
+    share = {it: 100 * r[it].map(yes).mean() for it in items}
+    strict = 100 * r["rci3_strict"].map(yes).mean()
+    a.barh([y[i] for i in items], [share[i] for i in items], height=0.66, color=BLUE[450],
+           edgecolor="white", linewidth=0.8)
+    a.plot([strict], [y["rci3_compute_model"]], marker="|", markersize=10, markeredgewidth=1.6, color=ACCENT)
+    for it in items:
+        lab = f"{share[it]:.0f}" + (f" (strict {strict:.0f})" if it == "rci3_compute_model" else "")
+        a.text(share[it] + 2, y[it], lab, va="center", fontsize=6.6, color=INK2)
+    a.set_yticks([y[i] for i in items], [RCI[i] for i in items], fontsize=6.9)
+    a.text(0, 0.85, "Describes the system", fontsize=6.9, color=INK, fontweight="bold")
+    a.text(0, -len(SYSTEM_ITEMS) - 0.15, "Describes the experiment", fontsize=6.9, color=INK, fontweight="bold")
+    a.set_xlim(0, 118)
+    a.set_xlabel("Studies reporting the item (%)")
+    a.xaxis.grid(True, color=GRID, linewidth=0.5); a.set_axisbelow(True); a.tick_params(axis="y", length=0)
+    a.set_title(f"(a) All studies (n = {n})", loc="left", color=INK, pad=14)
+    mat = np.array([[100 * r.loc[r.sectors.map(lambda v: s in v), it].map(yes).mean() for s in secs] for it in items])
+    for i, it in enumerate(items):
+        for j in range(len(secs)):
+            v = mat[i, j]
+            b.add_patch(plt.Rectangle((j - 0.5, y[it] - 0.5), 1, 1, facecolor=SEQ(v / 100), edgecolor="white",
+                                      linewidth=1.0))
+            b.text(j, y[it], f"{v:.0f}", ha="center", va="center", fontsize=6.4, color="white" if v >= 55 else INK)
+    b.set_xlim(-0.5, len(secs) - 0.5)
+    b.set_ylim(min(y.values()) - 0.6, 1.3)
+    b.set_xticks(range(len(secs)), [f"{SECTOR[s]} ({sum(1 for v in r.sectors if s in v)})" for s in secs],
+                 rotation=35, ha="right", rotation_mode="anchor", fontsize=6.6)
+    b.tick_params(length=0)
+    for sp in b.spines.values():
+        sp.set_visible(False)
+    b.set_title("(b) Studies reporting the item, by sector (%)", loc="left", color=INK, pad=14)
     save(fig, "fig6_rci")
-    med = {s: r.loc[r.sectors.map(lambda v: s in v), "rci_total"].median() for s in secs}
-    low = min(med, key=med.get)
-    nums.update(RCISectorLowName=SECTOR[low].lower(), RCISectorLowMedian=f"{med[low]:g}",
-                RCISectorHighMedian=f"{max(med.values()):g}")
+    tot = r.rci_total.astype(int)
     q = tot.quantile([0.25, 0.75])
     nums.update(NrciStudies=n, RCImedian=f"{tot.median():.0f}", RCIiqrLo=f"{q[0.25]:.0f}", RCIiqrHi=f"{q[0.75]:.0f}",
                 RCImin=int(tot.min()), RCImax=int(tot.max()), RCIfull=int((tot == 9).sum()),
-                RCIatMostThree=int((tot <= 3).sum()), RCIthreeStrict=int(r["rci3_strict"].map(yes).sum()))
+                RCIatMostThree=int((tot <= 3).sum()), RCIthreeStrict=int(r["rci3_strict"].map(yes).sum()),
+                RCIthreeFamily=int(r["rci3_family"].map(yes).sum()))
     words = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
     for i in items:
         nums[f"RCIitem{words[int(i[3]) - 1]}"] = int(r[i].map(yes).sum())
+    # Conjunctions rather than sums: how many studies identify the whole payload,
+    # and how many describe the whole experiment.
+    hw = r[["rci1_platform_model", "rci2_sensors_model", "rci3_compute_model"]].apply(lambda s: s.map(yes)).all(axis=1)
+    mw = r["rci4_middleware_version"].map(yes)
+    expall = r[EXPERIMENT_ITEMS].apply(lambda s: s.map(yes)).all(axis=1)
+    nums.update(HwAllThree=int(hw.sum()), HwAllThreeMw=int((hw & mw).sum()), ExpAll=int(expall.sum()),
+                ExpAllNotHw=int((expall & ~hw).sum()))
+    for it, key in (("rci2_sensors_model", "Sens"), ("rci3_compute_model", "Comp")):
+        row = mat[items.index(it)]
+        lo, hi = int(np.argmin(row)), int(np.argmax(row))
+        nums.update({f"Sec{key}LoName": SECTOR[secs[lo]].lower(), f"Sec{key}Lo": f"{row[lo]:.0f}",
+                     f"Sec{key}HiName": SECTOR[secs[hi]].lower(), f"Sec{key}Hi": f"{row[hi]:.0f}"})
 
 
 def headline(d: pd.DataFrame) -> dict:
@@ -417,6 +434,21 @@ def main() -> None:
     nums.update(CompNamed=len(named), CompGpuAmongNamed=int(gpu.sum()),
                 CompMultiNamed=int(multi.sum()), CompMultiGpu=int((multi & gpu).sum()),
                 CompSingleNamed=int((~multi).sum()), CompSingleGpu=int((~multi & gpu).sum()))
+    # RQ3: how often each modality comes with an identified computer, and a GPU.
+    for m in MODALITY:
+        sub = r[r.modalities.map(lambda v: m in v)]
+        nm = sub[sub.computes.map(len) > 0]
+        nums[f"MC{MKEY[m]}N"] = len(sub)
+        nums[f"MC{MKEY[m]}Named"] = len(nm)
+        nums[f"MC{MKEY[m]}Gpu"] = int(nm.computes.map(lambda v: "embedded_gpu" in v).sum())
+    # RQ3: which compute class each capability (task) is reported with.
+    for c in CAPS:
+        sub = r[r[c].map(yes)]
+        nm = sub[sub.computes.map(len) > 0]
+        nums[f"CT{CKEY[c]}N"] = len(sub)
+        nums[f"CT{CKEY[c]}Named"] = len(nm)
+        nums[f"CT{CKEY[c]}Gpu"] = int(nm.computes.map(lambda v: "embedded_gpu" in v).sum())
+        nums[f"CT{CKEY[c]}GpuPct"] = f"{100 * nums[f'CT{CKEY[c]}Gpu'] / max(1, len(nm)):.0f}"
     # RQ4: the earlier review's holistic reproducibility judgement, at its own
     # (round-1) denominator, against the itemised index.
     base = r[(r.search_round == 1) & r.rci_total.notna()]
@@ -439,7 +471,7 @@ def main() -> None:
     s.round(1).to_csv(WORK_DIR / "results_sensitivity.csv")
     pp = s.drop(index=["n_readable", "rci_median", "rci_mean"])["diff_pp"].abs()
     nums.update(NsensStudies=int(sens["n_readable"]), SensMaxDiffPP=f"{pp.max():.0f}",
-                SensMaxDiffItem={**{f"pct_{k}": f"{v.split(' ', 1)[1].lower()} (RCI item {v.split()[0]})" for k, v in RCI.items()},
+                SensMaxDiffItem={**{f"pct_{k}": f"{v.split(' ', 1)[1].lower()} (checklist item {v.split()[0]})" for k, v in RCI.items()},
                                  **{f"pct_{k}": v for k, v in CAPS.items()}}.get(pp.idxmax(), pp.idxmax()),
                 SensRCImedian=f"{sens['rci_median']:.0f}")
 

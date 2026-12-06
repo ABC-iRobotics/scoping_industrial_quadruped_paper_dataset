@@ -604,3 +604,75 @@ modality while their RCI item 2 said a model was named.
 **Consequence.** The human reference now has 154 positives on the
 validation subsample (155 before); the pipeline figures in A11 change by one
 accordingly.
+
+### A14 - 19 November 2026: the index is presented as a reporting checklist
+
+**Change.** The nine items registered as the Reporting Completeness Index are
+presented as a nine-item reporting checklist. The number of items each study
+reports (the registered index) is still reported, with its median and
+distribution, but it is no longer called an index, and the items are also
+reported one by one and in two groups: items that describe the system
+(platform, sensors, onboard computer, middleware version, own code or data;
+items 1-4 and 9) and items that describe the experiment (algorithms,
+parameters, test environment, success metric; items 5-8). The items, their
+wording and their coding are unchanged.
+
+**Why.** The items do not carry equal weight for an attempt at
+reimplementation: a missing sensor model and a missing success metric do not
+limit it in the same way, and the sum alone hides which information is
+absent. Two conjunctions are added as summary figures: how many studies name
+the platform, the sensors and the onboard computer as products, and how many
+report all four experiment items.
+
+**When.** After the data had been seen, following the supervisor's review of
+the manuscript. It changes how results are presented, not any code.
+
+**Consequence.** Figure 6 shows the distribution of the number of reported
+items, the per-item shares in the two groups, and the per-item shares by
+sector. Table S2 lists the items each study reports.
+
+### A15 - 19 November 2026: title wording
+
+**Change.** The title ends in "... and Completeness of Reporting" instead of
+the registered "... and Reporting Completeness".
+
+**Why.** The registered wording can be read as "reporting the completeness"
+rather than "the completeness of the reporting". The scope, the research
+questions and the instrument are unchanged.
+
+### A16 - 20 November 2026: three codes corrected after the data had been seen
+
+**Change.** While checking why LiDAR appears beside instrument reading, the
+reviewer found three errors and corrected them:
+(1) `paper046`: instrument reading set to no; the study reads a radiation
+detector, not an optical instrument.
+(2) `paper001`: instrument reading set to no; a remote operator watches the
+gauges on video, and the system itself reads nothing.
+(3) `paper048`: the sensor string ("UTM-30LX LIDAR, Solid-State Lidar") was
+removed and checklist item 2 set to no; both LiDARs appear only in the
+references and in future work, and the camera the study uses is not named.
+
+**Why.** Each code contradicts the written rules. The corrections are
+recorded in the `correction` and `optical_sensors_source` columns of
+`charting_v2.xlsx`, and the previous table is archived.
+
+**Scope.** These are the only corrections. No systematic recheck of other
+codes was made, so errors of the same kind may remain elsewhere; the
+validation subsample remains the estimate of their rate.
+
+### A17 - 20 November 2026: the strict reading becomes final for item 3
+
+**Change.** Checklist item 3 (onboard computer named as a product) now
+requires the exact model. A product family named without its variant
+("NVIDIA Jetson", "Intel NUC", "Raspberry Pi") counts only as the class. This
+reverses rule (1) of A10 for item 3; for item 2 (sensors) A10 stands. The
+family reading is kept in `charting_v2.xlsx` as `rci3_family`, and its count
+is reported beside the final figure.
+
+**Why.** Members of one computer family differ by an order of magnitude in
+computing power, so a family name does not let an engineer rebuild the
+payload, which is what the item is meant to capture. Reporting two readings
+side by side left the reader to choose; one final reading is clearer.
+
+**Consequence.** Item 3, the compute specificity in Figure 5, the number of
+items per study and every figure derived from them use the strict reading.

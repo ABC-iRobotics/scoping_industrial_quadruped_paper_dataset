@@ -3,7 +3,9 @@ Stage 52 - the Results tables as LaTeX fragments, so no table cell is typed
 by hand.
 
     ../tables/tab_codebook.tex    Table 2: controlled vocabulary, rule, studies
-    ../tables/tab_crosstab.tex    Table 3: modality x capability
+    ../tables/tab_crosstab.tex    Table S5: modality x capability
+    ../tables/tab_capabilities.tex   capability definitions with counts
+    ../tables/tab_modcompute.tex  modality x onboard compute class
     ../tables/tab_agreement.tex   Table 6: per item, final prevalence, inter-pass
                                   agreement, same-model retest, pass A against
                                   the human reference, and pipeline errors by route
@@ -30,7 +32,7 @@ OUT = WORK_DIR.parent.parent / "tables"
 
 RULES = {
     "lidar": "names a LiDAR, laser scanner or a LiDAR product",
-    "rgb_camera": "a single passive 2D imager, colour or monochrome (generic camera, PTZ, 360$^\\circ$, optical-flow sensor)",
+    "rgb_camera": "a single passive 2D imager, color or monochrome (generic camera, PTZ, 360$^\\circ$, optical-flow sensor)",
     "depth_rgbd": "an RGB-D, time-of-flight or active near-infrared depth camera, as one device",
     "thermal_ir": "thermal or infrared imaging",
     "stereo": "a stereo camera pair, including tracking cameras with two imagers",
@@ -84,6 +86,52 @@ def crosstab(d: pd.DataFrame) -> None:
     (OUT / "tab_crosstab.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+CAP_DEF = {
+    "cap_slam_mapping": "builds or updates a map of its surroundings while localizing in it; using a map made beforehand does not count",
+    "cap_autonomous_navigation": "plans and follows a path without a human steering it; supervised autonomy counts, teleoperation does not",
+    "cap_obstacle_avoidance": "detects obstacles and avoids them or moves around them; climbing stairs or slopes is terrain, not an obstacle",
+    "cap_object_detection": "detects, recognizes, segments or classifies objects, defects or people in sensor data",
+    "cap_instrument_reading": "reads the value or state of a gauge, dial, display, meter or sign",
+    "cap_target_tracking": "follows a specific moving target or person over time; detecting it once is object detection",
+}
+
+
+def capabilities(d: pd.DataFrame) -> None:
+    r = d[d.readable]
+    lines = [r"\begin{tabularx}{\fulllength}{llXr}", r"\toprule",
+             r"\textbf{Group} & \textbf{Capability} & \textbf{Coded when the system\ldots} & "
+             r"\textbf{Studies, $n$ (\%)}\\", r"\midrule"]
+    for i, c in enumerate(res.CAPS):
+        if i == 3:
+            lines.append(r"\midrule")
+        grp = "Geometric" if i == 0 else "Semantic" if i == 3 else ""
+        lines.append(f"{grp} & {res.CAPS[c]} & {CAP_DEF[c]} & {pct(int(r[c].map(res.yes).sum()), len(r))}" + r"\\")
+    lines += [r"\bottomrule", r"\end{tabularx}"]
+    (OUT / "tab_capabilities.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def modcompute(d: pd.DataFrame) -> None:
+    r = d[d.readable]
+    mods = [m for m, _ in Counter(m for v in r.modalities for m in v).most_common()]
+    comps = list(res.COMPUTE)
+    short = {"embedded_gpu": "Embedded GPU", "x86_mini_pc": "x86 mini PC", "laptop_workstation": "Laptop or desktop CPU",
+             "sbc_microcontroller": "SBC or MCU", "vendor_integrated": "Vendor computer"}
+    lines = [r"\begin{tabularx}{\fulllength}{lC" + "C" * len(comps) + "}", r"\toprule",
+             r"\textbf{Modality ($n$)} & \textbf{Computer identified, $n$ (\%)} & " +
+             " & ".join(rf"\textbf{{{short[c]}}}" for c in comps) + r"\\", r"\midrule"]
+
+    def row(lab, sub):
+        nm = sub[sub.computes.map(len) > 0]
+        cells = [str(int(nm.computes.map(lambda v: c in v).sum())) for c in comps]
+        return f"{lab} ({len(sub)}) & {pct(len(nm), len(sub))} & " + " & ".join(cells) + r"\\"
+
+    for m in mods:
+        lines.append(row(res.MODALITY[m], r[r.modalities.map(lambda v: m in v)]))
+    lines.append(row("None reported", r[r.modalities.map(len) == 0]))
+    lines += [r"\midrule", row("All readable", r), r"\bottomrule", r"\end{tabularx}"]
+    (OUT / "tab_modcompute.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def agreement(d: pd.DataFrame) -> None:
     r = d[d.readable]
     inter = pd.concat([pd.read_csv(WORK_DIR / f"agreement_{t}_pass_A_vs_B_all.csv") for t in ("rci", "cap")]).set_index("item")
@@ -121,8 +169,8 @@ def sensitivity() -> None:
     label = {**{f"pct_{k}": f"Modality: {v}" for k, v in res.MODALITY.items()},
              **{f"pct_{k}": f"Capability: {v}" for k, v in res.CAPS.items()},
              "pct_cap_real_world_validation": "Capability: real-world validation",
-             **{f"pct_{k}": f"RCI item {v}" for k, v in res.RCI.items()},
-             "pct_sensor_model": "Sensor named at model level",
+             **{f"pct_{k}": f"Checklist item {v}" for k, v in res.RCI.items()},
+             "pct_sensor_model": "Sensor named as a product",
              "pct_compute_unspecified": "Onboard computer not reported",
              "rci_median": "RCI median", "rci_mean": "RCI mean"}
     n_all, n_wo = int(s.loc["n_readable", "all"]), int(s.loc["n_readable", "without_flagged"])
@@ -130,7 +178,7 @@ def sensitivity() -> None:
              rf"\textbf{{Quantity}} & \textbf{{All ($n={n_all}$)}} & "
              rf"\textbf{{Without flagged ($n={n_wo}$)}} & \textbf{{Difference}}\\", r"\midrule"]
     for k in s.index:
-        if k == "n_readable":
+        if k in ("n_readable", "rci_median", "rci_mean"):
             continue
         unit = "" if k.startswith("rci_m") else r"\,\%"
         lines.append(f"{label.get(k, k)} & {s.at[k, 'all']:.1f}{unit} & {s.at[k, 'without_flagged']:.1f}{unit} & "
@@ -181,7 +229,7 @@ def class_validation() -> None:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     d = res.prepare()
-    codebook(d); crosstab(d); agreement(d); sensitivity(); validation_full(); class_validation()
+    codebook(d); crosstab(d); capabilities(d); modcompute(d); agreement(d); sensitivity(); validation_full(); class_validation()
     print("written", ", ".join(p.name for p in sorted(OUT.glob("tab_*.tex"))))
 
 

@@ -14,10 +14,12 @@ FINAL CODE RULE, per study and binary item
       the best codes this review has; the accuracy figures are computed from the
       pass and adjudication codes before this replacement.
     `code_source` records which applied to each study.
-    The RCI is the sum of the nine final RCI items, computed only where all
-    nine are final. `rci3_strict` is the sensitivity version of item 3 that
-    also requires at least one onboard compute string naming a specific model
-    rather than a product family (codebook_compute.xlsx, family_only).
+    `rci_total` is the number of the nine reporting-checklist items (registered
+    as the RCI; amendment A14) a study reports, computed only where all nine
+    are final. Item 3 uses the strict reading (amendment A17): it also requires
+    at least one onboard compute string naming a specific model rather than a
+    product family (codebook_compute.xlsx, family_only). `rci3_strict` holds
+    that reading and `rci3_family` keeps the family reading of A10.
 
 FREE-TEXT AND ORDINAL FIELDS
     Sensor and computer strings, specificity, evaluation environment kind,
@@ -60,6 +62,17 @@ SECTOR_OVERRIDE = {
     "r2-1169": ("general_industrial", "only 'urban environments' in pass A; the tests were in a warehouse, a garage and an obstacle pile"),
 }
 NON_SECTOR = {"not_industrial", ""}
+
+# Errors found by P.Z. on 20 November 2026 while checking why LiDAR appears
+# beside instrument reading (amendment A16). No further checking was done.
+CODE_CORRECTION = {
+    ("paper046", "cap_instrument_reading"): (False, "reads a radiation detector, not an optical instrument"),
+    ("paper001", "cap_instrument_reading"): (False, "the remote operator watches gauges on video; the system reads nothing"),
+    ("paper048", "rci2_sensors_model"): (False, "the named LiDARs appear only in the references and future work"),
+}
+SENSOR_STRING_CORRECTION = {
+    "paper048": ("", "the named LiDARs appear only in the references and future work; the camera is not named"),
+}
 
 
 def as_bool(v):
@@ -158,6 +171,10 @@ def main() -> None:
         final.at[sid, "code_source"] = "human (blind validation coding)"
         pending[:] = [p for p in pending if p[0] != sid or p[1].startswith("codebook")]
     print(f"human codes used for {int((final['code_source'] != 'passes + adjudication').sum())} validation studies")
+    final["correction"] = ""
+    for (sid, item), (val, why) in CODE_CORRECTION.items():
+        final.at[sid, item] = val
+        final.at[sid, "correction"] = (final.at[sid, "correction"] + f"{item}: {why}; ").strip()
     final["rci_total"] = final[rci_items].apply(
         lambda r: int(sum(bool(x) for x in r)) if all(x is not None and not pd.isna(x) for x in r) else None, axis=1)
 
@@ -183,6 +200,9 @@ def main() -> None:
             else:
                 src.append("none")
         final[col.replace("_raw", "_source")] = src
+    for sid, (raw, why) in SENSOR_STRING_CORRECTION.items():
+        final.at[sid, "optical_sensors_raw"] = raw
+        final.at[sid, "optical_sensors_source"] = f"manual (P.Z., 20 Nov 2026): {why}"
 
     for name, field, target in (("sensors", "optical_sensors_raw", "sensor_classes"),
                                 ("compute", "onboard_computer_raw", "compute_classes"),
@@ -205,6 +225,13 @@ def main() -> None:
         return False
     final["rci3_strict"] = [bool(v) and specific(raw) if v is not None and not pd.isna(v) else None
                             for v, raw in zip(final["rci3_compute_model"], final["onboard_computer_raw"])]
+    # Amendment A17 (20 Nov 2026): the strict reading is the final item 3. A
+    # product family without its variant does not let anyone rebuild the
+    # payload. The family reading of A10 is kept as rci3_family.
+    final["rci3_family"] = final["rci3_compute_model"]
+    final["rci3_compute_model"] = final["rci3_strict"]
+    final["rci_total"] = final[rci_items].apply(
+        lambda r: int(sum(bool(x) for x in r)) if all(x is not None and not pd.isna(x) for x in r) else None, axis=1)
 
     final["sector_source"] = "codebook"
     for sid, (cls, why) in SECTOR_OVERRIDE.items():

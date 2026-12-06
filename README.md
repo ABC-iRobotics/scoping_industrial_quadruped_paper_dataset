@@ -60,6 +60,8 @@ scripts/
   04_analysis_and_figures.py                  statistics and Figures 2, 3, 4
   05_build_public_dataset.py                  full extraction -> published subset
   06_rehydrate_abstracts.py                   retrieve abstracts from open sources
+perception_payloads/                          data and code of the follow-up review on
+                                              visual perception payloads (own README)
 LICENSE                                       MIT (applies to code)
 requirements.txt
 .env.example
@@ -360,11 +362,13 @@ different legal objects and a single license fits neither well.
 
 - **Code** — `scripts/` and `prompts/`: [MIT](LICENSE) · SPDX `MIT`
 - **Data** — `data/`: [Creative Commons Attribution 4.0 International](data/LICENSE) · SPDX `CC-BY-4.0`
+- **`perception_payloads/`** — `code/` under MIT; `data/`, `results/` and
+  `protocol/` under CC BY 4.0, with the same licence files.
 
 CC BY **4.0** is used specifically because it covers EU *sui generis* database
 rights, which earlier CC versions do not.
 
 The dataset contains bibliographic metadata retrieved from Scopus and IEEE
-Xplore. The CC BY 4.0 grant covers our selection, arrangement and coded
+Xplore, and in `perception_payloads/` also from Web of Science. The CC BY 4.0 grant covers our selection, arrangement and coded
 variables. It cannot and does not purport to license the underlying
 bibliographic records beyond what the source databases' terms allow.
