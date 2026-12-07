@@ -6,7 +6,6 @@ Data and analysis code for the paper:
 > Industrial Use Cases, Hardware Platforms, and Reproducibility of Quadruped
 > Robots," in *Proc. IEEE International Symposium on Intelligent Systems and
 > Informatics (SISY)*, 2026.
-> DOI: `10.XXXX/XXXXXXX` *(to be filled in once assigned)*
 
 Antal Bejczy Center for Intelligent Robotics, Obuda University, Budapest, Hungary.
 
