@@ -270,6 +270,11 @@ def main() -> None:
         "ProdCompXavierNX": comp[("NVIDIA", "Jetson Xavier NX")],
         "ProdCompNUC": comp[("Intel", "NUC")], "ProdCompSpotCore": comp[("Boston Dynamics", "Spot CORE")],
     }
+    # reporting of the computer product by platform manufacturer
+    maker = {x["record_id"]: x["platform"][0] for x in rows if x.get("platform")}
+    for m, key in (("Unitree", "Unitree"), ("Boston Dynamics", "Spot"), ("ANYbotics", "ANYmal")):
+        ids = [i for i, v in maker.items() if v == m]
+        nums[f"PlatComp{key}Pct"] = f"{100 * sum(yes(r.loc[i, 'rci3_compute_model']) for i in ids) / len(ids):.0f}"
     pd.Series({k: str(v) for k, v in nums.items()}, name="value").to_csv(WORK_DIR / "products_numbers.csv")
 
     def block(title: str, c: Counter, maker_counts: Counter) -> list[str]:

@@ -484,6 +484,12 @@ def main() -> None:
                 HolisticYesArtefact=int(base.loc[rep, "rci9_artifact"].map(yes).sum()),
                 HolisticYesNoSensorModel=int((~base.loc[rep, "rci2_sensors_model"].map(yes)).sum()),
                 HolisticYesNoComputeModel=int((~base.loc[rep, "rci3_compute_model"].map(yes)).sum()))
+    # RQ4 over time: reporting before 2024 against 2024 onward
+    for key, sub in (("Early", r[r.Year < 2024]), ("Late", r[r.Year >= 2024])):
+        nums.update({f"Per{key}N": len(sub),
+                     f"Per{key}Sens": f"{100 * sub['rci2_sensors_model'].map(yes).mean():.0f}",
+                     f"Per{key}Comp": f"{100 * sub['rci3_compute_model'].map(yes).mean():.0f}",
+                     f"Per{key}Mw": f"{100 * sub['rci4_middleware_version'].map(yes).mean():.0f}"})
     jt = d["Journal"].astype(str).str.lower()
     nums["VenueConference"] = int(jt.str.contains("conference|proceedings|symposium|workshop|congress").sum())
     tables: list[str] = []

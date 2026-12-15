@@ -4,7 +4,7 @@ This document describes how the charting table `data/charting_v2.xlsx` was
 produced and how accurate the pipeline that produced it was measured to be. It
 belongs to the scoping review of optical perception payloads on industrial
 quadruped robots, whose protocol is registered on OSF
-(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A17
+(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A18
 in `protocol/osf_amendment_log.md`). The article reports the review; this
 document reports the method in the detail the article leaves out.
 

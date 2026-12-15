@@ -104,6 +104,14 @@ HolisticNoRCI,5
 HolisticYesArtefact,5
 HolisticYesNoSensorModel,8
 HolisticYesNoComputeModel,8
+PerEarlyN,34
+PerEarlySens,56
+PerEarlyComp,29
+PerEarlyMw,3
+PerLateN,73
+PerLateSens,45
+PerLateComp,29
+PerLateMw,19
 VenueConference,56
 SConstrLidar,63
 SConstrMono,56

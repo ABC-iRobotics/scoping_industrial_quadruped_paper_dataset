@@ -676,3 +676,24 @@ side by side left the reader to choose; one final reading is clearer.
 
 **Consequence.** Item 3, the compute specificity in Figure 5, the number of
 items per study and every figure derived from them use the strict reading.
+
+### A18 - 15 December 2026: descriptive analyses beyond the synthesis plan
+
+**Change.** The results include descriptive analyses that section 13 does not
+list: onboard computer classes by optical modality and by capability, the
+products named under items 1-3, the share of studies with a semantic
+capability by sector, the reporting of items 2-4 by publication period (before
+2024 and from 2024 onward) and of item 3 by platform manufacturer, and the
+validation errors of each variable beside the main tables. The comparison of
+the checklist with the holistic reproducibility judgment moves from the main
+text to the supplementary materials.
+
+**Why.** The computer cross-tabulations answer RQ3 more fully than
+frequencies alone. The other analyses were requested in the co-author review
+of the manuscript.
+
+**When.** After the data had been seen. The analyses use only charted
+variables and change no code.
+
+**Consequence.** They are descriptive and exploratory, and the manuscript
+labels them as such. No registered analysis is dropped.
