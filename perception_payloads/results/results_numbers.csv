@@ -28,6 +28,8 @@ EnvReal,59
 EnvBoth,38
 EnvSim,5
 EnvUnclear,5
+EnvSimRoundOne,5
+EnvSimFails,4
 VenueConferencePct,52
 CiteInstrument,"\cite{inc:paper016,inc:paper027,inc:paper048,inc:paper055,inc:paper062,inc:paper071,inc:r2-1437}"
 CiteTracking,"\cite{inc:paper020,inc:paper028,inc:paper030,inc:paper052,inc:paper074,inc:r2-0553,inc:r2-0934}"
@@ -63,26 +65,38 @@ CTSlamN,58
 CTSlamNamed,32
 CTSlamGpu,13
 CTSlamGpuPct,41
+CTSlamGpuLo,26
+CTSlamGpuHi,58
 CTNavN,76
 CTNavNamed,31
 CTNavGpu,12
 CTNavGpuPct,39
+CTNavGpuLo,24
+CTNavGpuHi,56
 CTObstN,53
 CTObstNamed,25
 CTObstGpu,8
 CTObstGpuPct,32
+CTObstGpuLo,17
+CTObstGpuHi,52
 CTDetN,48
 CTDetNamed,25
 CTDetGpu,14
 CTDetGpuPct,56
+CTDetGpuLo,37
+CTDetGpuHi,73
 CTInstrN,7
 CTInstrNamed,2
 CTInstrGpu,1
 CTInstrGpuPct,50
+CTInstrGpuLo,9
+CTInstrGpuHi,91
 CTTrackN,7
 CTTrackNamed,5
 CTTrackGpu,3
 CTTrackGpuPct,60
+CTTrackGpuLo,23
+CTTrackGpuHi,88
 HolisticN,87
 HolisticYes,20
 HolisticYesRCI,6
@@ -147,7 +161,7 @@ ModStereo,9
 ModEvent,1
 NreadableStudies,107
 ModNone,12
-OtherCutoff,7
+OtherCutoff,5
 TopComboName,a LiDAR
 TopComboN,21
 ModAny,95
@@ -214,6 +228,10 @@ CapSemanticAny,50
 CapGeometricOnly,45
 CapSemanticOnly,7
 CapNeither,12
+SecSemLoName,nuclear
+SecSemLo,18
+SecSemHiName,construction
+SecSemHi,70
 SensSpecUnspecified,12
 SensSpecModality,43
 SensSpecModel,52
@@ -253,5 +271,5 @@ SecCompHiName,manufacturing
 SecCompHi,57
 NsensStudies,91
 SensMaxDiffPP,8
-SensMaxDiffItem,success metric (checklist item 8)
+SensMaxDiffItem,success metric (E4)
 SensRCImedian,5

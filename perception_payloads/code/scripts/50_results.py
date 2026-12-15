@@ -54,7 +54,7 @@ from _common import WORK_DIR
 ROOT = WORK_DIR.parent.parent
 DATA = ROOT / "data" / "charting_v2.xlsx"
 FIG = ROOT / "figures"
-OTHER_CUTOFF = 7
+OTHER_CUTOFF = 5
 
 MODALITY = {"lidar": "LiDAR", "rgb_camera": "Monocular camera", "depth_rgbd": "RGB-D / depth",
             "thermal_ir": "Thermal / IR", "stereo": "Stereo", "event_camera": "Event camera"}
@@ -71,11 +71,13 @@ CAPS = {"cap_slam_mapping": "SLAM / mapping", "cap_autonomous_navigation": "Auto
 # The nine reporting-checklist items (registered as the RCI). They are reported
 # item by item and in two groups, and never summed into a score, because the
 # items do not carry equal weight.
-RCI = {"rci1_platform_model": "1 Platform product", "rci2_sensors_model": "2 Sensor product",
-       "rci3_compute_model": "3 Computer product", "rci4_middleware_version": "4 Middleware version",
-       "rci9_artifact": "9 Own code or data",
-       "rci5_algorithms_cited": "5 Algorithms cited", "rci6_parameters": "6 Parameters",
-       "rci7_eval_environment": "7 Test environment", "rci8_success_metric": "8 Success metric"}
+# The manuscript labels them S1-S5 (system) and E1-E4 (experiment); the keys keep
+# the registered protocol numbers, which Table S4 maps to these labels.
+RCI = {"rci1_platform_model": "S1 Platform product", "rci2_sensors_model": "S2 Sensor product",
+       "rci3_compute_model": "S3 Computer product", "rci4_middleware_version": "S4 Middleware version",
+       "rci9_artifact": "S5 Own code or data",
+       "rci5_algorithms_cited": "E1 Algorithms cited", "rci6_parameters": "E2 Parameters",
+       "rci7_eval_environment": "E3 Test environment", "rci8_success_metric": "E4 Success metric"}
 SYSTEM_ITEMS = ["rci1_platform_model", "rci2_sensors_model", "rci3_compute_model", "rci4_middleware_version",
                 "rci9_artifact"]
 EXPERIMENT_ITEMS = ["rci5_algorithms_cited", "rci6_parameters", "rci7_eval_environment", "rci8_success_metric"]
@@ -97,6 +99,16 @@ CKEY = {"cap_slam_mapping": "Slam", "cap_autonomous_navigation": "Nav", "cap_obs
         "cap_object_detection": "Det", "cap_instrument_reading": "Instr", "cap_target_tracking": "Track"}
 SKEY = {"general_industrial": "Gen", "construction": "Constr", "mining": "Mining", "energy_power": "Energy",
         "oil_gas_chemical": "Oil", "nuclear": "Nuclear", "manufacturing": "Manuf", "other": "Other"}
+
+
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% Wilson score interval for k of n, in percent."""
+    if n == 0:
+        return float("nan"), float("nan")
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return 100 * (centre - half), 100 * (centre + half)
 
 
 def yes(v) -> bool:
@@ -277,6 +289,14 @@ def fig4(d: pd.DataFrame, nums: dict, tables: list) -> None:
     nums.update(CapGeometricAny=int(geo.sum()), CapSemanticAny=int(sem.sum()),
                 CapGeometricOnly=int((geo & ~sem).sum()), CapSemanticOnly=int((sem & ~geo).sum()),
                 CapNeither=int((~geo & ~sem).sum()))
+    # RQ2 by sector: share of studies with a semantic capability, in the named
+    # sectors large enough to interpret (Section 3.6: at least 10 studies).
+    big = [s_ for s_ in sector_order(r) if s_ not in ("other", "general_industrial")
+           and sum(1 for v in r.sectors if s_ in v) >= 10]
+    share = {s_: 100 * sem[r.sectors.map(lambda v: s_ in v)].mean() for s_ in big}
+    lo, hi = min(share, key=share.get), max(share, key=share.get)
+    nums.update(SecSemLoName=SECTOR[lo].lower(), SecSemLo=f"{share[lo]:.0f}",
+                SecSemHiName=SECTOR[hi].lower(), SecSemHi=f"{share[hi]:.0f}")
 
 
 def fig5(d: pd.DataFrame, nums: dict) -> None:
@@ -414,6 +434,9 @@ def main() -> None:
     env = d[d.readable].eval_environment_kind.astype(str).value_counts()
     nums.update(EnvReal=int(env.get("real", 0)), EnvBoth=int(env.get("both", 0)),
                 EnvSim=int(env.get("simulated", 0)), EnvUnclear=int(env.get("unclear", 0)),
+                EnvSimRoundOne=int(((d.eval_environment_kind == "simulated") & d.readable & (d.search_round == 1)).sum()),
+                EnvSimFails=int(((d.eval_environment_kind == "simulated") & d.readable
+                                 & d.fails_current_criteria.map(yes)).sum()),
                 VenueConferencePct=f"{100 * d['Journal'].astype(str).str.lower().str.contains('conference|proceedings|symposium|workshop|congress').mean():.0f}")
     # Citation lists for the thin categories, so the text can point to the
     # studies behind a small count without typing record identifiers.
@@ -449,6 +472,8 @@ def main() -> None:
         nums[f"CT{CKEY[c]}Named"] = len(nm)
         nums[f"CT{CKEY[c]}Gpu"] = int(nm.computes.map(lambda v: "embedded_gpu" in v).sum())
         nums[f"CT{CKEY[c]}GpuPct"] = f"{100 * nums[f'CT{CKEY[c]}Gpu'] / max(1, len(nm)):.0f}"
+        lo_, hi_ = wilson(nums[f"CT{CKEY[c]}Gpu"], len(nm))
+        nums[f"CT{CKEY[c]}GpuLo"], nums[f"CT{CKEY[c]}GpuHi"] = f"{lo_:.0f}", f"{hi_:.0f}"
     # RQ4: the earlier review's holistic reproducibility judgement, at its own
     # (round-1) denominator, against the itemised index.
     base = r[(r.search_round == 1) & r.rci_total.notna()]
@@ -471,7 +496,7 @@ def main() -> None:
     s.round(1).to_csv(WORK_DIR / "results_sensitivity.csv")
     pp = s.drop(index=["n_readable", "rci_median", "rci_mean"])["diff_pp"].abs()
     nums.update(NsensStudies=int(sens["n_readable"]), SensMaxDiffPP=f"{pp.max():.0f}",
-                SensMaxDiffItem={**{f"pct_{k}": f"{v.split(' ', 1)[1].lower()} (checklist item {v.split()[0]})" for k, v in RCI.items()},
+                SensMaxDiffItem={**{f"pct_{k}": f"{v.split(' ', 1)[1].lower()} ({v.split()[0]})" for k, v in RCI.items()},
                                  **{f"pct_{k}": v for k, v in CAPS.items()}}.get(pp.idxmax(), pp.idxmax()),
                 SensRCImedian=f"{sens['rci_median']:.0f}")
 

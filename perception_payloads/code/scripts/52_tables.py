@@ -92,20 +92,26 @@ CAP_DEF = {
     "cap_obstacle_avoidance": "detects obstacles and avoids them or moves around them; climbing stairs or slopes is terrain, not an obstacle",
     "cap_object_detection": "detects, recognizes, segments or classifies objects, defects or people in sensor data",
     "cap_instrument_reading": "reads the value or state of a gauge, dial, display, meter or sign",
-    "cap_target_tracking": "follows a specific moving target or person over time; detecting it once is object detection",
+    "cap_target_tracking": "follows a specific moving target or person over time; detecting it at least once is object detection",
 }
 
 
 def capabilities(d: pd.DataFrame) -> None:
     r = d[d.readable]
-    lines = [r"\begin{tabularx}{\fulllength}{llXr}", r"\toprule",
+    # validation on the blind subsample (51_pipeline_accuracy.py): errors against
+    # the human reference, and positive codes pipeline / human
+    val = pd.read_csv(WORK_DIR / "pipeline_vs_human.csv").set_index("item")
+    lines = [r"\begin{tabularx}{\fulllength}{llXrcc}", r"\toprule",
              r"\textbf{Group} & \textbf{Capability} & \textbf{Coded when the system\ldots} & "
-             r"\textbf{Studies, $n$ (\%)}\\", r"\midrule"]
+             r"\textbf{Studies, $n$ (\%)} & \textbf{Errors} & \textbf{Positives}\\", r"\midrule"]
     for i, c in enumerate(res.CAPS):
         if i == 3:
             lines.append(r"\midrule")
         grp = "Geometric" if i == 0 else "Semantic" if i == 3 else ""
-        lines.append(f"{grp} & {res.CAPS[c]} & {CAP_DEF[c]} & {pct(int(r[c].map(res.yes).sum()), len(r))}" + r"\\")
+        v = val.loc[c]
+        err = int(v.agreed_wrong + v.adjudicated_wrong)
+        lines.append(f"{grp} & {res.CAPS[c]} & {CAP_DEF[c]} & {pct(int(r[c].map(res.yes).sum()), len(r))}"
+                     f" & {err} & {int(v.pipeline_yes)}/{int(v.human_yes)}" + r"\\")
     lines += [r"\bottomrule", r"\end{tabularx}"]
     (OUT / "tab_capabilities.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -169,7 +175,7 @@ def sensitivity() -> None:
     label = {**{f"pct_{k}": f"Modality: {v}" for k, v in res.MODALITY.items()},
              **{f"pct_{k}": f"Capability: {v}" for k, v in res.CAPS.items()},
              "pct_cap_real_world_validation": "Capability: real-world validation",
-             **{f"pct_{k}": f"Checklist item {v}" for k, v in res.RCI.items()},
+             **{f"pct_{k}": f"Checklist {v}" for k, v in res.RCI.items()},
              "pct_sensor_model": "Sensor named as a product",
              "pct_compute_unspecified": "Onboard computer not reported",
              "rci_median": "RCI median", "rci_mean": "RCI mean"}

@@ -21,7 +21,8 @@ OUTPUTS
     work/pipeline_vs_human.csv   per item: n, agreed, agreed wrong (FP/FN),
                                  adjudicated, adjudicated wrong, pipeline
                                  positives, human positives
-    work/pipeline_numbers.csv    macro,value - read by 40_emit_numbers.py
+    work/pipeline_numbers.csv    macro,value - read by 40_emit_numbers.py, including
+                                 per-item errors and positives for the main tables
 """
 from __future__ import annotations
 
@@ -172,6 +173,21 @@ def main() -> None:
         "PipeYes": int(s["pipeline_yes"]), "HumanYes": int(s["human_yes"]),
         "PipeYesInflationPct": f"{100 * (s['pipeline_yes'] / s['human_yes'] - 1):.0f}",
     }
+    # Per item, for the main-text tables: errors against the human reference
+    # and positive codes, pipeline / human.
+    VAL_MACRO = {
+        "rci1_platform_model": "Sone", "rci2_sensors_model": "Stwo", "rci3_compute_model": "Sthree",
+        "rci4_middleware_version": "Sfour", "rci9_artifact": "Sfive", "rci5_algorithms_cited": "Eone",
+        "rci6_parameters": "Etwo", "rci7_eval_environment": "Ethree", "rci8_success_metric": "Efour",
+        "cap_slam_mapping": "CapSlam", "cap_autonomous_navigation": "CapNav", "cap_obstacle_avoidance": "CapObst",
+        "cap_object_detection": "CapDet", "cap_instrument_reading": "CapInst", "cap_target_tracking": "CapTrack",
+    }
+    for _, row in t.iterrows():
+        if row["item"] in VAL_MACRO:
+            key = VAL_MACRO[row["item"]]
+            nums[f"ValErr{key}"] = int(row["agreed_wrong"] + row["adjudicated_wrong"])
+            nums[f"ValPos{key}"] = f"{int(row['pipeline_yes'])}/{int(row['human_yes'])}"
+    nums["ValN"] = int(t["n"].max())
     readj = pd.read_excel(WORK_DIR / "readjudication_yes.xlsx")
     rc = readj["final_code"].map(b)
     nums.update(ReadjN=int(rc.notna().sum()), ReadjToNo=int((rc == False).sum()),  # noqa: E712

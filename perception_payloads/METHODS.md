@@ -109,7 +109,9 @@ reporting-checklist items (registered as the Reporting Completeness Index; A14)
 together with the sensor and computer strings and their specificity, and
 `capability_extraction.md` for the six perception capabilities and real-world
 validation. Both return a JSON object in which every positive code carries a
-verbatim quotation from the study.
+verbatim quotation from the study. The paper labels the checklist items S1–S5
+(the system: protocol items 1–4 and 9) and E1–E4 (the experiment: protocol
+items 5–8); the data columns keep the protocol numbers (`rci1` … `rci9`).
 
 **Reading.** Each document was converted to text with PyMuPDF and read in
 overlapping windows of 30,000 characters with a 4,000-character overlap, so that
@@ -149,7 +151,7 @@ negative. Both decisions are kept in `readjudication_yes.xlsx`.
 
 **Controlled vocabularies.** The sensor, computer and sector strings were
 mapped to classes through codebooks drafted by script and signed off row by row
-by the reviewer. Item 3 uses the strict reading (A17): a computer named only by
+by the reviewer. S3 (item 3) uses the strict reading (A17): a computer named only by
 its product family counts as the class, not as a product. The family reading is
 kept in `rci3_family`.
 
@@ -173,7 +175,7 @@ blind to the model output but not to the studies.
 
 After unblinding, six of the reviewer's codes were found to contradict the
 written rules and were corrected (A7, A13). The original codes are kept, and
-the rows marked "before correction" in Table 3 use them. For the validation
+the rows marked "blind codes" in Table 3 use them. For the validation
 studies the human codes are the final codes of the charting table, while every
 accuracy figure below uses the pipeline's codes before that replacement.
 
@@ -192,7 +194,7 @@ All human–model figures describe the accuracy of model extraction against one
 human reference coder. They are not inter-rater reliability between independent
 human coders.
 
-Item 3 is compared as coded, under the family reading of A10. The strict
+S3 is compared as coded, under the family reading of A10. The strict
 reading of A17 is applied afterwards, through the compute codebook, to the
 final table.
 
@@ -208,15 +210,15 @@ Over the 107 readable studies, the two passes agreed on
 
 | Item | n | Agreement, % (95% CI) | Positive in A, % | Positive in B, % | κ (95% CI) |
 |---|---:|---:|---:|---:|---:|
-| 1 Platform product | 107 | 99 (95–100) | 75 | 76 | 0.97 (0.93 to 1.00) |
-| 2 Sensor product | 107 | 94 (88–97) | 48 | 51 | 0.89 (0.80 to 0.98) |
-| 3 Computer product | 107 | 92 (85–96) | 43 | 38 | 0.83 (0.72 to 0.93) |
-| 4 Middleware version | 107 | 87 (79–92) | 11 | 24 | 0.56 (0.35 to 0.78) |
-| 5 Algorithms cited | 107 | 87 (79–92) | 79 | 79 | 0.61 (0.42 to 0.80) |
-| 6 Parameters | 107 | 96 (91–99) | 93 | 94 | 0.69 (0.40 to 0.99) |
-| 7 Test environment | 107 | 91 (84–95) | 70 | 72 | 0.77 (0.64 to 0.91) |
-| 8 Success metric | 107 | 85 (77–91) | 72 | 85 | 0.57 (0.37 to 0.76) |
-| 9 Own code or data | 107 | 97 (92–99) | 10 | 11 | 0.85 (0.69 to 1.00) |
+| S1 Platform product (item 1) | 107 | 99 (95–100) | 75 | 76 | 0.97 (0.93 to 1.00) |
+| S2 Sensor product (item 2) | 107 | 94 (88–97) | 48 | 51 | 0.89 (0.80 to 0.98) |
+| S3 Computer product (item 3) | 107 | 92 (85–96) | 43 | 38 | 0.83 (0.72 to 0.93) |
+| S4 Middleware version (item 4) | 107 | 87 (79–92) | 11 | 24 | 0.56 (0.35 to 0.78) |
+| S5 Own code or data (item 9) | 107 | 97 (92–99) | 10 | 11 | 0.85 (0.69 to 1.00) |
+| E1 Algorithms cited (item 5) | 107 | 87 (79–92) | 79 | 79 | 0.61 (0.42 to 0.80) |
+| E2 Parameters (item 6) | 107 | 96 (91–99) | 93 | 94 | 0.69 (0.40 to 0.99) |
+| E3 Test environment (item 7) | 107 | 91 (84–95) | 70 | 72 | 0.77 (0.64 to 0.91) |
+| E4 Success metric (item 8) | 107 | 85 (77–91) | 72 | 85 | 0.57 (0.37 to 0.76) |
 | SLAM / mapping | 107 | 90 (83–94) | 48 | 56 | 0.80 (0.68 to 0.91) |
 | Autonomous navigation | 107 | 92 (85–96) | 71 | 74 | 0.79 (0.66 to 0.92) |
 | Obstacle avoidance | 107 | 89 (81–93) | 53 | 53 | 0.77 (0.65 to 0.89) |
@@ -225,8 +227,8 @@ Over the 107 readable studies, the two passes agreed on
 | Target tracking | 107 | 98 (93–99) | 7 | 5 | 0.82 (0.58 to 1.00) |
 | Real-world validation | 107 | 84 (76–90) | 88 | 78 | 0.45 (0.22 to 0.69) |
 
-Pass A was run twice for items 1–8 on the 87 readable earlier studies,
-before and after the amendment of item 9 (A1), with the same model and the same
+Pass A was run twice for S1–S4 and E1–E4 on the 87 readable earlier studies,
+before and after the amendment of S5 (item 9; A1), with the same model and the same
 prompt wording for these items. The
 agreement of the two runs measures the model's own instability, which bounds
 any agreement between two different models (Table 2). The re-run was not a
@@ -236,14 +238,14 @@ designed experiment.
 
 | Item | n | Agreement, % (95% CI) | κ (95% CI) |
 |---|---:|---:|---:|
-| 1 Platform product | 87 | 98 (92–99) | 0.94 (0.87 to 1.00) |
-| 2 Sensor product | 87 | 100 (96–100) | 1.00 (1.00 to 1.00) |
-| 3 Computer product | 87 | 97 (90–99) | 0.93 (0.85 to 1.00) |
-| 4 Middleware version | 87 | 98 (92–99) | 0.89 (0.73 to 1.00) |
-| 5 Algorithms cited | 87 | 90 (81–94) | 0.74 (0.58 to 0.90) |
-| 6 Parameters | 87 | 98 (92–99) | 0.89 (0.73 to 1.00) |
-| 7 Test environment | 87 | 91 (83–95) | 0.79 (0.64 to 0.93) |
-| 8 Success metric | 87 | 95 (89–98) | 0.90 (0.80 to 1.00) |
+| S1 Platform product (item 1) | 87 | 98 (92–99) | 0.94 (0.87 to 1.00) |
+| S2 Sensor product (item 2) | 87 | 100 (96–100) | 1.00 (1.00 to 1.00) |
+| S3 Computer product (item 3) | 87 | 97 (90–99) | 0.93 (0.85 to 1.00) |
+| S4 Middleware version (item 4) | 87 | 98 (92–99) | 0.89 (0.73 to 1.00) |
+| E1 Algorithms cited (item 5) | 87 | 90 (81–94) | 0.74 (0.58 to 0.90) |
+| E2 Parameters (item 6) | 87 | 98 (92–99) | 0.89 (0.73 to 1.00) |
+| E3 Test environment (item 7) | 87 | 91 (83–95) | 0.79 (0.64 to 0.93) |
+| E4 Success metric (item 8) | 87 | 95 (89–98) | 0.90 (0.80 to 1.00) |
 
 ### 7.2 Accuracy of each pass against the blind human reference
 
@@ -256,15 +258,15 @@ unclear) gives raw agreement only.
 
 | Item | A: agreement, % (95% CI) | Human positive, % | A positive, % | A: κ (95% CI) | B: agreement, % (95% CI) | B positive, % | B: κ (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 Platform product | 91 (73–98) | 78 | 70 | 0.78 (0.48 to 1.00) | 96 (79–99) | 74 | 0.88 (0.65 to 1.00) |
-| 2 Sensor product | 96 (79–99) | 39 | 35 | 0.91 (0.73 to 1.00) | 96 (79–99) | 43 | 0.91 (0.74 to 1.00) |
-| 3 Computer product | 83 (63–93) | 35 | 35 | 0.62 (0.28 to 0.96) | 91 (73–98) | 35 | 0.81 (0.55 to 1.00) |
-| 4 Middleware version | 100 (86–100) | 0 | 0 | – | 83 (63–93) | 17 | 0.00 (-0.89 to 0.89) |
-| 5 Algorithms cited | 83 (63–93) | 65 | 83 | 0.57 (0.18 to 0.95) | 83 (63–93) | 74 | 0.59 (0.23 to 0.96) |
-| 6 Parameters | 83 (63–93) | 74 | 91 | 0.43 (-0.09 to 0.94) | 83 (63–93) | 91 | 0.43 (-0.09 to 0.94) |
-| 7 Test environment | 83 (63–93) | 65 | 57 | 0.64 (0.32 to 0.96) | 87 (68–95) | 70 | 0.70 (0.39 to 1.00) |
-| 8 Success metric | 91 (73–98) | 74 | 83 | 0.75 (0.41 to 1.00) | 83 (63–93) | 91 | 0.43 (-0.09 to 0.94) |
-| 9 Own code or data | 100 (86–100) | 13 | 13 | 1.00 (1.00 to 1.00) | 100 (86–100) | 13 | 1.00 (1.00 to 1.00) |
+| S1 Platform product (item 1) | 91 (73–98) | 78 | 70 | 0.78 (0.48 to 1.00) | 96 (79–99) | 74 | 0.88 (0.65 to 1.00) |
+| S2 Sensor product (item 2) | 96 (79–99) | 39 | 35 | 0.91 (0.73 to 1.00) | 96 (79–99) | 43 | 0.91 (0.74 to 1.00) |
+| S3 Computer product (item 3) | 83 (63–93) | 35 | 35 | 0.62 (0.28 to 0.96) | 91 (73–98) | 35 | 0.81 (0.55 to 1.00) |
+| S4 Middleware version (item 4) | 100 (86–100) | 0 | 0 | – | 83 (63–93) | 17 | 0.00 (-0.89 to 0.89) |
+| S5 Own code or data (item 9) | 100 (86–100) | 13 | 13 | 1.00 (1.00 to 1.00) | 100 (86–100) | 13 | 1.00 (1.00 to 1.00) |
+| E1 Algorithms cited (item 5) | 83 (63–93) | 65 | 83 | 0.57 (0.18 to 0.95) | 83 (63–93) | 74 | 0.59 (0.23 to 0.96) |
+| E2 Parameters (item 6) | 83 (63–93) | 74 | 91 | 0.43 (-0.09 to 0.94) | 83 (63–93) | 91 | 0.43 (-0.09 to 0.94) |
+| E3 Test environment (item 7) | 83 (63–93) | 65 | 57 | 0.64 (0.32 to 0.96) | 87 (68–95) | 70 | 0.70 (0.39 to 1.00) |
+| E4 Success metric (item 8) | 91 (73–98) | 74 | 83 | 0.75 (0.41 to 1.00) | 83 (63–93) | 91 | 0.43 (-0.09 to 0.94) |
 | SLAM / mapping | 83 (63–93) | 48 | 39 | 0.65 (0.34 to 0.96) | 83 (63–93) | 48 | 0.65 (0.34 to 0.96) |
 | Autonomous navigation | 74 (54–87) | 43 | 52 | 0.48 (0.12 to 0.84) | 70 (49–84) | 65 | 0.41 (0.05 to 0.78) |
 | Obstacle avoidance | 74 (54–87) | 26 | 43 | 0.44 (0.06 to 0.83) | 83 (63–93) | 35 | 0.59 (0.23 to 0.96) |
@@ -272,8 +274,8 @@ unclear) gives raw agreement only.
 | Instrument reading | 91 (73–98) | 9 | 17 | 0.62 (0.12 to 1.00) | 96 (79–99) | 13 | 0.78 (0.35 to 1.00) |
 | Target tracking | 100 (86–100) | 4 | 4 | 1.00 (1.00 to 1.00) | 100 (86–100) | 4 | 1.00 (1.00 to 1.00) |
 | Real-world validation | 65 (45–81) | 65 | 83 | 0.13 (-0.35 to 0.62) | 70 (49–84) | 78 | 0.26 (-0.19 to 0.72) |
-| 2 Sensor product, before correction | 91 (73–98) | 43 | 35 | 0.82 (0.58 to 1.00) | 91 (73–98) | 43 | 0.82 (0.59 to 1.00) |
-| 4 Middleware version, before correction | 78 (58–90) | 22 | 0 | 0.00 (-0.78 to 0.78) | 78 (58–90) | 17 | 0.31 (-0.22 to 0.85) |
+| S2 Sensor product (item 2), blind codes | 91 (73–98) | 43 | 35 | 0.82 (0.58 to 1.00) | 91 (73–98) | 43 | 0.82 (0.59 to 1.00) |
+| S4 Middleware version (item 4), blind codes | 78 (58–90) | 22 | 0 | 0.00 (-0.78 to 0.78) | 78 (58–90) | 17 | 0.31 (-0.22 to 0.85) |
 | Sensor specificity (ordinal) | 74 (54–87) | – | – | 0.63 | 78 (58–90) | – | 0.70 |
 | Computer specificity (ordinal) | 83 (63–93) | – | – | 0.73 | 91 (73–98) | – | 0.86 |
 | Evaluation environment (nominal) | 74 (54–87) | – | – | – | 70 (49–84) | – | – |
@@ -299,23 +301,23 @@ result led to the re-adjudication with context (A11).
 Overall the pipeline gave 183 positive codes where the human reference
 had 154, an excess of 19%. The excess lies in
 autonomous navigation, obstacle avoidance, object detection, real-world
-validation and the items that describe the experiment (items 5–8). On the
-items that describe the system (items 1–4 and 9), the pipeline and the human
+validation and the items that describe the experiment (E1–E4). On the
+items that describe the system (S1–S5), the pipeline and the human
 gave about as many positive codes.
 
 **Table 4.** The pipeline's codes on the validation studies, by route, against the human reference.
 
 | Item | Passes agreed | of these wrong | of these false positive | Adjudicated | of these wrong | Pipeline positives | Human positives |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 Platform product | 22 | 1 | 0 | 1 | 0 | 17 | 18 |
-| 2 Sensor product | 21 | 0 | 0 | 2 | 1 | 10 | 9 |
-| 3 Computer product | 21 | 2 | 1 | 2 | 1 | 9 | 8 |
-| 4 Middleware version | 19 | 0 | 0 | 4 | 0 | 0 | 0 |
-| 5 Algorithms cited | 21 | 3 | 3 | 2 | 2 | 18 | 15 |
-| 6 Parameters | 21 | 3 | 3 | 2 | 0 | 20 | 17 |
-| 7 Test environment | 20 | 2 | 1 | 3 | 1 | 16 | 15 |
-| 8 Success metric | 21 | 2 | 2 | 2 | 2 | 21 | 17 |
-| 9 Own code or data | 23 | 0 | 0 | 0 | 0 | 3 | 3 |
+| S1 Platform product (item 1) | 22 | 1 | 0 | 1 | 0 | 17 | 18 |
+| S2 Sensor product (item 2) | 21 | 0 | 0 | 2 | 1 | 10 | 9 |
+| S3 Computer product (item 3) | 21 | 2 | 1 | 2 | 1 | 9 | 8 |
+| S4 Middleware version (item 4) | 19 | 0 | 0 | 4 | 0 | 0 | 0 |
+| S5 Own code or data (item 9) | 23 | 0 | 0 | 0 | 0 | 3 | 3 |
+| E1 Algorithms cited (item 5) | 21 | 3 | 3 | 2 | 2 | 18 | 15 |
+| E2 Parameters (item 6) | 21 | 3 | 3 | 2 | 0 | 20 | 17 |
+| E3 Test environment (item 7) | 20 | 2 | 1 | 3 | 1 | 16 | 15 |
+| E4 Success metric (item 8) | 21 | 2 | 2 | 2 | 2 | 21 | 17 |
 | SLAM / mapping | 21 | 3 | 1 | 2 | 1 | 11 | 11 |
 | Autonomous navigation | 20 | 5 | 4 | 3 | 2 | 15 | 10 |
 | Obstacle avoidance | 21 | 4 | 3 | 2 | 2 | 10 | 6 |

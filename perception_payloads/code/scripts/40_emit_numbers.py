@@ -86,7 +86,7 @@ def main() -> None:
               "ManualProjectedH", "PipelineHumanH", "TimeRatio", "TimeRatioWithVal"):
         macros.setdefault(m, None)
     for p in (WORK_DIR / "results_numbers.csv", WORK_DIR / "pipeline_numbers.csv",
-              WORK_DIR / "review_time_numbers.csv"):
+              WORK_DIR / "review_time_numbers.csv", WORK_DIR / "products_numbers.csv"):
         if not p.exists():
             continue
         for macro, value in pd.read_csv(p, index_col=0, dtype=str)["value"].items():

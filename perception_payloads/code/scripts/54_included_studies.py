@@ -84,7 +84,10 @@ def bibitem(sid: str, row, msg: dict | None) -> str:
         names = [(a.get("family", ""), a.get("given", "")) for a in msg.get("author", []) if a.get("family")]
         title = (msg.get("title") or [row.Title])[0]
         venue = (msg.get("container-title") or [row.Journal])[0]
-        year = (msg.get("issued", {}).get("date-parts") or [[row.Year]])[0][0]
+        # Year of the printed issue where there is one (the volume year), else the first
+        # publication date; Crossref "issued" alone gives the online-first year.
+        year = ((msg.get("published-print") or {}).get("date-parts")
+                or msg.get("issued", {}).get("date-parts") or [[row.Year]])[0][0]
         vol, page = msg.get("volume"), msg.get("page") or msg.get("article-number")
         kind = msg.get("type", "")
         doi = msg.get("DOI")
@@ -125,8 +128,10 @@ def main() -> None:
         sec = ", ".join(SEC_SHORT[s] for s in row.sectors) or "--"
         # The checklist items the study reports, not their sum (amendment A14).
         rci = "--" if pd.isna(row.rci_total) else (
-            ",".join(k[3] for k in sorted(res.RCI) if res.yes(row[k])) or "none")
+            ",".join(v.split()[0] for k, v in res.RCI.items() if res.yes(row[k])) or "none")
         flag = r"$\dagger$" if res.yes(row.fails_current_criteria) else ""
+        if str(row.status) != "ok":  # the scanned study (A2): listed, not coded
+            flag += r"$\ddagger$"
         authors = [a.get("family", "") for a in (msg or {}).get("author", []) if a.get("family")] or \
             [a.split(",")[0].strip() for a in str(row.Author).split(";") if a.strip() and str(row.Author) != "nan"]
         who = tex(authors[0]) + (" et al." if len(authors) > 1 else "") if authors else ""
