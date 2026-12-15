@@ -71,7 +71,15 @@ CODE_CORRECTION = {
     ("paper048", "rci2_sensors_model"): (False, "the named LiDARs appear only in the references and future work"),
 }
 SENSOR_STRING_CORRECTION = {
-    "paper048": ("", "the named LiDARs appear only in the references and future work; the camera is not named"),
+    "paper048": ("", "the named LiDARs appear only in the references and future work; the camera is not named",
+                 "20 Nov 2026"),
+    # The adjudicated item 2 rests on the VLP-16 mounted on the Go1, which the
+    # pass A sensor string had missed.
+    "paper072": ("stereo camera, wide-angle camera, monocular camera, downward vision sensor, "
+                 "5 Mpix FPV (First Person View) camera, 720p HD transmission camera, global-shutter, "
+                 "Velodyne VLP-16",
+                 "the Velodyne VLP-16 mounted on the robot, the basis of the adjudicated item 2, "
+                 "was missing from the pass A string", "15 Dec 2026"),
 }
 
 
@@ -200,9 +208,9 @@ def main() -> None:
             else:
                 src.append("none")
         final[col.replace("_raw", "_source")] = src
-    for sid, (raw, why) in SENSOR_STRING_CORRECTION.items():
+    for sid, (raw, why, when) in SENSOR_STRING_CORRECTION.items():
         final.at[sid, "optical_sensors_raw"] = raw
-        final.at[sid, "optical_sensors_source"] = f"manual (P.Z., 20 Nov 2026): {why}"
+        final.at[sid, "optical_sensors_source"] = f"manual (P.Z., {when}): {why}"
 
     for name, field, target in (("sensors", "optical_sensors_raw", "sensor_classes"),
                                 ("compute", "onboard_computer_raw", "compute_classes"),

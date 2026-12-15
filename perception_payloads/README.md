@@ -36,6 +36,8 @@ their coding did not change, so the column names keep the registered prefix:
   counts.
 - `correction`: codes the reviewer corrected after the data had been seen
   (amendment A16), each with its reason.
+- `optical_sensors_source`: where the sensor string comes from; `manual (P.Z.,
+  date)` marks the two strings the reviewer corrected (amendments A16 and A18).
 - `sensor_specificity`, `compute_specificity`: the pass A extraction output,
   kept for provenance and not used by the analysis. The specificity levels the
   paper reports (Figure 5) are derived from the final S2 and S3 codes and the

@@ -7,17 +7,17 @@ paper068,Lee  J,2024,Unitree A1,,
 paper084,Molnar  TG,2023,Unitree A1,,
 paper003,Y Zeng,2025,DEEP Robotics X30 Pro,,NVIDIA Jetson Nano
 paper006,I Dassori,2024,Unitree Laikago,,
-paper030,C Scheidemann,2025,"ANYbotics ANYmal, version not stated",Intel RealSense T265; Velodyne VLP-16 (Puck),
-paper053,Chung  D,2025,Unitree Aliengo,Velodyne VLP-32; Ouster OS0; FARO Focus laser scanner; Microsoft Azure Kinect,
+paper030,C Scheidemann,2025,"ANYbotics ANYmal, version not stated","Intel RealSense 265, described as RGB-D (model unclear); Velodyne VLP-16",
+paper053,Chung  D,2025,Unitree Aliengo,Velodyne VLP-32; Ouster OS0; FARO Focus; Microsoft Azure Kinect,
 paper056,Tuomisto  J,2026,Boston Dynamics Spot,Intel RealSense D415; Ouster OS0,
-paper057,Stührenberg  J,2025,Unitree A1,Intel RealSense D435/D435i; Velodyne VLP-16 (Puck); FARO Focus laser scanner,Intel NUC
-paper061,Kim  J,2025,Unitree Aliengo,FARO Focus laser scanner,
-paper065,Kim  J,2021,Unitree A1,Velodyne VLP-16 (Puck),NVIDIA Jetson TX2
+paper057,Stührenberg  J,2025,Unitree A1,Intel RealSense D435/D435i; Velodyne VLP-16; FARO Focus,Intel NUC
+paper061,Kim  J,2025,Unitree Aliengo,FARO Focus,
+paper065,Kim  J,2021,Unitree A1,Velodyne VLP-16,NVIDIA Jetson TX2
 paper066,Halder  S,2023,Boston Dynamics Spot,Ricoh Theta V,
-paper087,Jud  D,2021,Research prototype HEAP (Menzi Muck M545),Velodyne VLP-16 (Puck),Intel Core i7 processor
+paper087,Jud  D,2021,Research prototype HEAP (Menzi Muck M545),Velodyne VLP-16,Intel Core i7 processor
 paper086,Gan  VJL,2024,,Ouster OS1; SLAMTEC RPLIDAR,NVIDIA Jetson Xavier NX
 paper069,Halder  S,2022,Boston Dynamics Spot,Ricoh Theta V,
-paper070,Wetzel  EM,2022,Boston Dynamics Spot,FARO Focus laser scanner; Velodyne model not stated,Boston Dynamics Spot CORE
+paper070,Wetzel  EM,2022,Boston Dynamics Spot,FARO Focus; Velodyne model not stated,Boston Dynamics Spot CORE
 paper079,Baru  A,2024,Boston Dynamics Spot,,
 paper011,B Xu,2025,Research prototype Spibot / HIT_Spibot,,
 paper055,Lee  J,2026,Boston Dynamics Spot,,
@@ -35,19 +35,19 @@ paper059,Ji  X,2026,WEILAN AlphaDog C501,Intel RealSense D435/D435i,Intel NUC
 paper062,Aziz  A,2024,Boston Dynamics Spot,,Boston Dynamics Spot CORE
 paper071,Ginting  MF,2024,Boston Dynamics Spot,,
 paper083,Hu  X,2024,,Ouster OS0,NVIDIA Jetson AGX Orin
-paper041,J Rowell,2024,Boston Dynamics Spot,Velodyne VLP-16 (Puck); Ouster OS0; Ouster OS1; Hesai PandarXT-32; SICK LMS,
+paper041,J Rowell,2024,Boston Dynamics Spot,Velodyne VLP-16; Ouster OS0; Ouster OS1; Hesai PandarXT-32; SICK LMS,
 paper010,L Hu,2025,Unitree A1,,
 paper012,J Chang,2024,Boston Dynamics Spot,,
 paper015,Z Zhou,2024,,,
 paper016,H Yang,2025,,,
-paper019,M Ramezani,2020,ANYbotics ANYmal B,Velodyne VLP-16 (Puck),
+paper019,M Ramezani,2020,ANYbotics ANYmal B,Velodyne VLP-16,
 paper020,S Zhu,2025,Unitree Go2,Insta360 Ace,NVIDIA Jetson Orin Nano
 paper024,E Mendoza,2025,,,
 paper027,Q Zhang,2023,,,
 paper032,A Luo,2026,DEEP Robotics Lite3,Intel RealSense D435/D435i; Intel RealSense T265,
 paper037,R Reese,2024,Unitree Go1,Intel RealSense D455,
 paper038,M Mattamala,2021,ANYbotics ANYmal B,Intel RealSense D435/D435i,
-paper040,Y Wang,2020,ANYbotics ANYmal B,Velodyne VLP-16 (Puck); Leica BLK360,
+paper040,Y Wang,2020,ANYbotics ANYmal B,Velodyne VLP-16; Leica BLK360,
 paper082,Zagorski  M,2024,Unitree Go1,Trimble X7,
 paper008,D Prajapati,2026,Unitree Go1,Intel RealSense D435/D435i; Intel RealSense D400 series,NVIDIA Jetson AGX Orin
 paper031,S Khatiri,2025,ANYbotics ANYmal D,,
@@ -60,8 +60,8 @@ paper052,Zhu  C,2026,,,Rockchip RK3588 board
 paper044,K T Ly,2023,ANYbotics ANYmal C,Intel RealSense D435/D435i,
 paper004,J Fan,2025,,,
 paper076,Sun  W,2024,,Intel RealSense D435/D435i; RoboSense RS-Helios-5515,
-paper005,I D Miller,2020,Ghost Robotics Vision 60,Intel RealSense T265; Ouster OS1; Stereolabs ZED Mini; Teledyne FLIR Boson,NVIDIA Jetson AGX Xavier
-paper013,M Kulkarni,2022,ANYbotics ANYmal C,Velodyne VLP-16 (Puck); Ouster OS0,Intel Core i7 processor
+paper005,I D Miller,2020,Ghost Robotics Vision 60,Intel RealSense T265; Ouster OS1; Stereolabs ZED Mini; pmd pico flexx; Teledyne FLIR Boson,NVIDIA Jetson AGX Xavier
+paper013,M Kulkarni,2022,ANYbotics ANYmal C,Velodyne VLP-16; Ouster OS0,Intel Core i7 processor
 paper017,Y Gao,2025,Boston Dynamics Spot,,
 paper025,M Mattamala,2022,ANYbotics ANYmal C,RoboSense RS-Bpearl,
 paper048,Chen  L,2024,Unitree Go1,,
@@ -77,14 +77,14 @@ paper050,Liu  Z,2025,Research prototype SG-Climbot,,
 paper001,C Yao,2025,Xiaomi CyberDog 2,Intel RealSense D430,NVIDIA Jetson Xavier NX
 paper002,M H Bin Mohamad Nor,2025,ANYbotics ANYmal D,,
 paper007,G Xin,2020,"ANYbotics ANYmal, version not stated",,Intel Core i7 processor
-paper014,D Wisth,2019,"ANYbotics ANYmal, version not stated",Intel RealSense D435/D435i; Velodyne VLP-16 (Puck); Leica BLK360,
+paper014,D Wisth,2019,"ANYbotics ANYmal, version not stated",Intel RealSense D435/D435i; Velodyne VLP-16; Leica BLK360,
 paper073,Brandao  M,2020,,,
 paper034,J Guo,2025,Unitree Go2,Intel RealSense D435/D435i,
 paper054,Wu  Y,2025,,,
 paper023,J Cheng,2024,Unitree Go1,Livox Mid-360,Intel NUC
 paper067,Tang  W,2022,DEEP Robotics Jueying Mini,,
 paper060,Zhang  X,2025,Unitree Aliengo,Livox Avia; RoboSense RS-Bpearl,NVIDIA Jetson Xavier NX
-paper072,Chu  HH,2023,Unitree Go1,Velodyne VLP-16 (Puck),NVIDIA Jetson TX2
+paper072,Chu  HH,2023,Unitree Go1,Velodyne VLP-16,NVIDIA Jetson TX2
 paper022,S Shi,2025,,,
 r2-0348,O Aydogmus,2026,Unitree Go2,Intel RealSense D435/D435i,NVIDIA Jetson Thor
 r2-0387,M Łysakowski,2022,ANYbotics ANYmal B,,
@@ -102,7 +102,7 @@ r2-1031,Chang  W-Y,2026,MangDang Mini Pupper,,
 r2-1052,Baird  C,2024,Boston Dynamics Spot,Teledyne FLIR Duo Pro R,Boston Dynamics Spot CORE
 r2-1156,Jang  Y,2022,Research prototype PRIME,,
 r2-1239,Huang  Y,2024,,,
-r2-1437,Gehring  C,2021,"ANYbotics ANYmal, version not stated",Intel RealSense D435/D435i; Velodyne VLP-16 (Puck),
+r2-1437,Gehring  C,2021,"ANYbotics ANYmal, version not stated",Intel RealSense D435/D435i; Velodyne VLP-16,
 r2-0192,A Bouman,2020,Boston Dynamics Spot,,
 r2-0495,R Y Brogaard,2023,Unitree A1,Intel RealSense D455; Intel RealSense T265; Microsoft Azure Kinect,NVIDIA Jetson Xavier NX
 r2-1169,Moon  S,2024,Boston Dynamics Spot,,

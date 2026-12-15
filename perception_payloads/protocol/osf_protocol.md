@@ -677,23 +677,35 @@ side by side left the reader to choose; one final reading is clearer.
 **Consequence.** Item 3, the compute specificity in Figure 5, the number of
 items per study and every figure derived from them use the strict reading.
 
-### A18 - 15 December 2026: descriptive analyses beyond the synthesis plan
+### A18 - 15 December 2026: descriptive analyses beyond the synthesis plan, and two charting corrections
 
 **Change.** The results include descriptive analyses that section 13 does not
 list: onboard computer classes by optical modality and by capability, the
-products named under items 1-3, the share of studies with a semantic
-capability by sector, the reporting of items 2-4 by publication period (before
-2024 and from 2024 onward) and of item 3 by platform manufacturer, and the
-validation errors of each variable beside the main tables. The comparison of
-the checklist with the holistic reproducibility judgment moves from the main
-text to the supplementary materials.
+products named under items 1-3 and the sensor products by optical modality, the
+share of studies with a semantic capability by sector, the reporting of items
+2-4 by publication period (before 2024 and from 2024 onward) and of item 3 by
+platform manufacturer, and the validation errors of each variable beside the
+main tables. The comparison of the checklist with the holistic reproducibility
+judgment moves from the main text to the supplementary materials.
+
+Listing the sensor products by modality also exposed two charting errors, which
+were corrected. In one study (`paper072`) the Velodyne VLP-16 on which the
+adjudicated item 2 rests was missing from the sensor string, so the study did
+not count as using a LiDAR. One codebook row (`intel t265 camera`) classed the
+Intel RealSense T265 tracking camera as a monocular camera, against the stereo
+rule and the other T265 rows.
 
 **Why.** The computer cross-tabulations answer RQ3 more fully than
 frequencies alone. The other analyses were requested in the co-author review
-of the manuscript.
+of the manuscript. The corrections make the modality coding agree with the
+adjudicated item 2 and with the written codebook rule.
 
 **When.** After the data had been seen. The analyses use only charted
-variables and change no code.
+variables. P.Z. decided both corrections on 15 December 2026.
 
-**Consequence.** They are descriptive and exploratory, and the manuscript
-labels them as such. No registered analysis is dropped.
+**Consequence.** The analyses are descriptive and exploratory, and the
+manuscript labels them as such. No registered analysis is dropped. With the
+corrections, LiDAR is reported in 60 studies instead of 59, stereo cameras in
+10 instead of 9 and monocular cameras in 46 instead of 47, and the figures
+derived from these counts change accordingly. The charting table before the
+corrections is the one in release `v2.1-perception`.

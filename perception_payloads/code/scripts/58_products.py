@@ -24,12 +24,14 @@ RULES
 
 OUTPUTS
     ../tables/tab_products.tex      supplementary table
+    ../tables/tab_sensor_products.tex   main-text table: sensor products by modality
     work/products_by_study.csv      study -> platform, sensors, computer
     work/products_numbers.csv       macros for numbers.tex (40_emit_numbers.py)
 """
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -81,8 +83,10 @@ SENSOR_RULES = [
     (r"d415", ("Intel", "RealSense D415")),
     (r"d430", ("Intel", "RealSense D430")),
     (r"d400", ("Intel", "RealSense D400 series")),
-    (r"t265|realsense 265", ("Intel", "RealSense T265")),
-    (r"vlp-?16|puck", ("Velodyne", "VLP-16 (Puck)")),
+    (r"t265", ("Intel", "RealSense T265")),
+    # one study writes "Intel Realsense 265 RGB-D cameras": kept as written
+    (r"realsense 265", ("Intel", "RealSense 265, described as RGB-D (model unclear)")),
+    (r"vlp-?16|puck", ("Velodyne", "VLP-16")),
     (r"vlp-?32", ("Velodyne", "VLP-32")),
     (r"os0", ("Ouster", "OS0")),
     (r"os-?1", ("Ouster", "OS1")),
@@ -94,7 +98,7 @@ SENSOR_RULES = [
     (r"rplidar", ("SLAMTEC", "RPLIDAR")),
     (r"sick lms", ("SICK", "LMS")),
     (r"utm-30lx", ("Hokuyo", "UTM-30LX")),
-    (r"faro", ("FARO", "Focus laser scanner")),
+    (r"faro", ("FARO", "Focus")),
     (r"blk.?360", ("Leica", "BLK360")),
     (r"rtc360", ("Leica", "RTC360")),
     (r"p40", ("Leica", "ScanStation P40")),
@@ -115,6 +119,29 @@ SENSOR_RULES = [
     (r"b0201", ("Arducam", "B0201")),
     (r"adns", ("Avago", "ADNS-9800 optical navigation sensor")),
 ]
+# Modality class of each sensor product, in the codebook's terms. Every product
+# must fall in a class the codebook gave the same study (checked in main()).
+PRODUCT_CLASS = [
+    (("Velodyne", "Ouster", "Hesai", "Livox", "RoboSense"), "lidar", "3D LiDAR"),
+    (("SLAMTEC", "SICK", "Hokuyo"), "lidar", "2D laser scanner"),
+    (("FARO", "Leica", "Trimble"), "lidar", "terrestrial laser scanner"),
+    (("RealSense D", "RealSense 265,", "Azure Kinect", "Zivid", "pmd"), "depth_rgbd", ""),
+    (("RealSense T265", "Stereolabs"), "stereo", ""),
+    (("FLIR", "GXM320"), "thermal_ir", ""),
+    (("Ricoh", "Insta360", "Sony", "e-con", "Arducam", "Avago"), "rgb_camera", ""),
+]
+CLASS_LABEL = [("lidar", "LiDAR"), ("rgb_camera", "Monocular camera"), ("depth_rgbd", "RGB-D / depth"),
+               ("thermal_ir", "Thermal / IR"), ("stereo", "Stereo"), ("event_camera", "Event camera")]
+
+
+def product_class(prod: tuple[str, str]) -> tuple[str, str]:
+    name = f"{prod[0]} {prod[1]}"
+    for keys, cls, group in PRODUCT_CLASS:
+        if any(k in name for k in keys):
+            return cls, group
+    raise SystemExit(f"ERROR: no modality class for sensor product {name}")
+
+
 # A manufacturer named without a model counts only when no model of it is named.
 SENSOR_FAMILY = [
     (r"velodyne", ("Velodyne", "model not stated")),
@@ -191,7 +218,8 @@ def main() -> None:
                 sisy.loc[sid, "Robot platform"] if sid in sisy.index else "") if pd.notna(x))
             rec["platform"] = PLATFORM_OVERRIDE.get(sid) or first(text, PLATFORM_RULES)
         if yes(row.rci2_sensors_model):
-            raw = ", ".join(t for t in re.split(r"[,;\n]", str(row.optical_sensors_raw))
+            # NFKC turns typographic ligatures (the "fl" in "picoflexx") into letters
+            raw = ", ".join(t for t in re.split(r"[,;\n]", unicodedata.normalize("NFKC", str(row.optical_sensors_raw)))
                             if not SENSOR_EXCLUDE.search(t))
             if not all_hits(raw, SENSOR_RULES + SENSOR_FAMILY):
                 # the charted string names no product: read the S2 evidence of
@@ -250,7 +278,7 @@ def main() -> None:
         return m
 
     plat_m, sens_m, comp_m = (studies_by_maker(k) for k in ("platform", "sensors", "computer"))
-    sens_models = {k for k in sens if "not stated" not in k[1]}
+    sens_models = {k for k in sens if "not stated" not in k[1] and "unclear" not in k[1]}
     nums = {
         "ProdPlatNamed": sum(plat.values()),
         "ProdPlatDistinct": len([k for k in plat if "not stated" not in k[1]]),
@@ -265,7 +293,7 @@ def main() -> None:
         "ProdSensHesai": sens_m["Hesai"], "ProdSensLivox": sens_m["Livox"],
         "ProdSensFLIR": sens_m["Teledyne FLIR"],
         "ProdSensDFourThreeFive": sens[("Intel", "RealSense D435/D435i")],
-        "ProdSensVLPSixteen": sens[("Velodyne", "VLP-16 (Puck)")],
+        "ProdSensVLPSixteen": sens[("Velodyne", "VLP-16")],
         "ProdCompDistinct": len(comp), "ProdCompJetson": comp_m["NVIDIA"],
         "ProdCompXavierNX": comp[("NVIDIA", "Jetson Xavier NX")],
         "ProdCompNUC": comp[("Intel", "NUC")], "ProdCompSpotCore": comp[("Boston Dynamics", "Spot CORE")],
@@ -275,6 +303,85 @@ def main() -> None:
     for m, key in (("Unitree", "Unitree"), ("Boston Dynamics", "Spot"), ("ANYbotics", "ANYmal")):
         ids = [i for i, v in maker.items() if v == m]
         nums[f"PlatComp{key}Pct"] = f"{100 * sum(yes(r.loc[i, 'rci3_compute_model']) for i in ids) / len(ids):.0f}"
+    pd.Series({k: str(v) for k, v in nums.items()}, name="value").to_csv(WORK_DIR / "products_numbers.csv")
+
+    # --- sensor products by modality (main-text table) ---------------------
+    by_cls: dict[str, Counter] = {c: Counter() for c, _ in CLASS_LABEL}
+    named_cls: dict[str, set] = {c: set() for c, _ in CLASS_LABEL}
+    group_ids: dict[str, set] = {}
+    for x in rows:
+        sid = x["record_id"]
+        classes = set(str(r.loc[sid, "sensor_classes"]).split("; "))
+        for prod in x.get("sensors", []):
+            if prod[0].startswith("No product"):
+                continue
+            cls, group = product_class(prod)
+            if cls not in classes:
+                raise SystemExit(f"ERROR: {sid} names {prod} ({cls}) but its modality coding is {classes}")
+            by_cls[cls][prod] += 1
+            named_cls[cls].add(sid)
+            if group:
+                group_ids.setdefault(group, set()).add(sid)
+    with_cls = {c: int(r.sensor_classes.astype(str).str.split("; ").map(lambda v: c in v).sum()) for c, _ in CLASS_LABEL}
+
+    def label(prod: tuple[str, str]) -> str:
+        sep = ", " if "not stated" in prod[1] else " "
+        return f"{prod[0]}{sep}{prod[1]}".replace("_", r"\_")
+
+    tab = [r"\begin{tabularx}{\fulllength}{lcc>{\raggedright\arraybackslash}X}", r"\toprule",
+           r"\textbf{Modality} & \textbf{Studies} & \textbf{Named, $n$ (\%)} & \textbf{Products named (studies)}\\",
+           r"\midrule"]
+    for cls, lab in CLASS_LABEL:
+        n, k = with_cls[cls], len(named_cls[cls])
+        prods = sorted(by_cls[cls], key=lambda q: (-by_cls[cls][q], label(q)))
+        pct = f"{k} ({100 * k / n:.0f})" if n else "--"
+        if cls == "lidar":
+            # one line per kind of LiDAR
+            for i, g in enumerate(("3D LiDAR", "terrestrial laser scanner", "2D laser scanner")):
+                ps = [q for q in prods if product_class(q)[1] == g]
+                text = f"\\textit{{{g[0].upper() + g[1:]}s}}: " + ", ".join(f"{label(q)} ({by_cls[cls][q]})" for q in ps)
+                tab.append((f"{lab} & {n} & {pct}" if i == 0 else " & & ") + f" & {text}\\\\")
+        else:
+            text = ", ".join(f"{label(q)} ({by_cls[cls][q]})" for q in prods) or "--"
+            tab.append(f"{lab} & {n} & {pct} & {text}\\\\")
+        if cls != CLASS_LABEL[-1][0]:
+            tab.append(r"\midrule")
+    tab += [r"\bottomrule", r"\end{tabularx}"]
+    (OUT / "tab_sensor_products.tex").write_text("\n".join(tab) + "\n", encoding="utf-8")
+
+    key = {"lidar": "Lidar", "rgb_camera": "Mono", "depth_rgbd": "Rgbd", "thermal_ir": "Thermal", "stereo": "Stereo"}
+    for cls, k in key.items():
+        nums[f"SP{k}N"] = with_cls[cls]
+        nums[f"SP{k}Named"] = len(named_cls[cls])
+        nums[f"SP{k}Pct"] = f"{100 * len(named_cls[cls]) / with_cls[cls]:.0f}"
+    n_prod = Counter(len([s for s in x.get("sensors", []) if not s[0].startswith("No product")]) for x in rows if x.get("sensors"))
+    sectors = {sid: set(str(r.loc[sid, "sector_classes"]).split("; ")) for sid in r.index}
+    tls = group_ids.get("terrestrial laser scanner", set())
+    nums.update({
+        "ProdSensOne": n_prod[1], "ProdSensMulti": sum(v for k_, v in n_prod.items() if k_ >= 2),
+        "SPThreeD": len(group_ids.get("3D LiDAR", set())), "SPTwoD": len(group_ids.get("2D laser scanner", set())),
+        "SPTls": len(tls), "SPTlsConstr": sum("construction" in sectors[i] for i in tls),
+        "SPConstrN": sum("construction" in v for v in sectors.values()),
+        "ProdSensOusterOS": sens[("Ouster", "OS0")] + sens[("Ouster", "OS1")],
+        "ProdSensDFourFiveFive": sens[("Intel", "RealSense D455")],
+        "ProdSensTTwoSixFive": sens[("Intel", "RealSense T265")],
+        "ProdSensKinect": sens[("Microsoft", "Azure Kinect")],
+    })
+    # the most often named products by platform and by period
+    def ids_with(model: str) -> list[str]:
+        return [x["record_id"] for x in rows if any(model in s[1] for s in x.get("sensors", []))]
+    vlp, d435, ouster = ids_with("VLP-16"), ids_with("D435"), [x["record_id"] for x in rows
+                                                              if any(s[0] == "Ouster" for s in x.get("sensors", []))]
+    early = {sid for sid in r.index if int(r.loc[sid, "Year"]) < 2024}
+    nums.update({
+        "SPVlpAnymal": sum(maker.get(i) == "ANYbotics" for i in vlp),
+        "SPVlpEarly": sum(i in early for i in vlp), "SPVlpLate": sum(i not in early for i in vlp),
+        "SPDFourEarly": sum(i in early for i in d435), "SPDFourLate": sum(i not in early for i in d435),
+        "SPOusterEarly": sum(i in early for i in ouster), "SPOusterLate": sum(i not in early for i in ouster),
+        "SPOusterSpot": sum(maker.get(i) == "Boston Dynamics" for i in ouster),
+        # studies whose named sensors include Intel, Velodyne or Ouster
+        "SPCoreMakers": sum(any(s[0] in ("Intel", "Velodyne", "Ouster") for s in x.get("sensors", [])) for x in rows),
+    })
     pd.Series({k: str(v) for k, v in nums.items()}, name="value").to_csv(WORK_DIR / "products_numbers.csv")
 
     def block(title: str, c: Counter, maker_counts: Counter) -> list[str]:
