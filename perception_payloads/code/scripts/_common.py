@@ -14,14 +14,16 @@ the LLM-assisted screening and extraction pipeline.
 
 MODEL AND SERVING
 -----------------
-All LLM stages used the model `gpt-oss:120b`, served through the Obuda
-University OpenAI-compatible gateway at
+Screening and extraction pass A used `gpt-oss:120b`; extraction pass B used
+`Qwen3.8-Flash-Next` (earlier `qwen3.6:35b-a3b`, withdrawn by the endpoint).
+All models were served through the Obuda University Open WebUI endpoint at
 
     https://genai.uni-obuda.hu/api/chat/completions
 
-This is an Open WebUI style endpoint in front of an Ollama backend. The exact
-backend build and the server-side default sampling parameters were not recorded
-at run time and cannot be reconstructed from the outputs.
+When queried on 15 December 2026, the endpoint reached both models through an
+OpenAI-compatible connection. The exact backend build and the server-side
+default sampling parameters were not recorded at run time and cannot be
+reconstructed from the outputs.
 
 NOTE ON DETERMINISM: no random seed was set on any call, and the endpoint does
 not expose one. Re-running these scripts will therefore not reproduce the

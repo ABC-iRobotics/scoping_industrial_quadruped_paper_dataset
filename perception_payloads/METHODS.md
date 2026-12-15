@@ -41,16 +41,22 @@ Script numbers refer to `code/scripts/`; files without a folder are in
 ## 2. Models and endpoint
 
 All models were open-weight models served by an institutional Open WebUI
-endpoint in front of an Ollama backend at Obuda University, so no document left
-the institution's infrastructure. The endpoint exposes no random seed, so no
+endpoint at Obuda University, so no document left the institution's
+infrastructure. The endpoint exposes no random seed, so no
 call is deterministic and re-running a stage will not reproduce its output
 token for token. The outputs used are the ones in `data/pipeline/`.
 
 The backend build was not recorded at run time. When it was checked on
 26 October 2026, after the runs, the responses carried the system fingerprints
 `b9371-f12cc6d0f` for `gpt-oss:120b` and `b11332-869034b4b` for
-`Qwen3.8-Flash-Next`. The endpoint does not publish the parameter count or the
-quantization of `Qwen3.8-Flash-Next`. The registered pass-B model,
+`Qwen3.8-Flash-Next`. When the model metadata were queried on 15 December 2026,
+both models were reached through an OpenAI-compatible connection of the
+endpoint, with input limits of 131,072 and 262,144 tokens, and the metadata
+gave neither a parameter count nor a quantization for either model.
+`gpt-oss:120b` is released with 117 billion parameters, 5.1 billion of them
+active per token, and with its mixture-of-experts weights in the MXFP4 format
+(OpenAI, gpt-oss-120b & gpt-oss-20b Model Card, arXiv:2508.10925); whether the
+endpoint serves these weights unchanged is not reported. The registered pass-B model,
 `qwen3.6:35b-a3b`, was withdrawn from the endpoint during the review (A3); its
 outputs are kept as `*_B_qwen36_records.xlsx` and feed no reported number.
 
@@ -190,6 +196,12 @@ neither side gives a positive code, κ is undefined and shown as a dash. The
 ordinal specificity codes use linearly weighted κ [3], given as a point
 estimate. With 23 studies the intervals are wide and approximate.
 
+Each agreement figure compares one coding with another: one run of a model or
+the reviewer's single blind coding. The final codes of each pass come from one
+run per study. A study was charted again only when a text window failed, when
+its text was decoded anew (A9), or after the prompt or the model changed (A1,
+A3), and the new run replaced the earlier one; no figure is an average over runs.
+
 All human–model figures describe the accuracy of model extraction against one
 human reference coder. They are not inter-rater reliability between independent
 human coders.
@@ -227,9 +239,10 @@ Over the 107 readable studies, the two passes agreed on
 | Target tracking | 107 | 98 (93–99) | 7 | 5 | 0.82 (0.58 to 1.00) |
 | Real-world validation | 107 | 84 (76–90) | 88 | 78 | 0.45 (0.22 to 0.69) |
 
-Pass A was run twice for S1–S4 and E1–E4 on the 87 readable earlier studies,
-before and after the amendment of S5 (item 9; A1), with the same model and the same
-prompt wording for these items. The
+Pass A was run twice for S1–S4 and E1–E4 on the earlier studies, before and after
+the amendment of S5 (item 9; A1), with the same model and the same prompt wording
+for these items. The comparison covers the 87 earlier studies with a
+complete record in both runs; two of these had no readable full text at the time. The
 agreement of the two runs measures the model's own instability, which bounds
 any agreement between two different models (Table 2). The re-run was not a
 designed experiment.

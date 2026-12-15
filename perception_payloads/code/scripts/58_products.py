@@ -382,6 +382,30 @@ def main() -> None:
         # studies whose named sensors include Intel, Velodyne or Ouster
         "SPCoreMakers": sum(any(s[0] in ("Intel", "Velodyne", "Ouster") for s in x.get("sensors", [])) for x in rows),
     })
+
+    # citation lists behind the small product counts in the text, as CiteInstrument
+    # in 50_results.py, so the text never types record identifiers
+    def cites(ids) -> str:
+        ids = sorted(set(ids))
+        if not ids:
+            raise SystemExit("ERROR: empty citation list")
+        return "\\cite{" + ",".join(f"inc:{s}" for s in ids) + "}"
+
+    def comp_ids(product: tuple[str, str]) -> list[str]:
+        return [x["record_id"] for x in rows if x.get("computer") == product]
+    nums.update({
+        "CiteTls": cites(tls),
+        "CiteTlsConstr": cites(i for i in tls if "construction" in sectors[i]),
+        "CiteTwoD": cites(group_ids.get("2D laser scanner", set())),
+        "CiteStereoNamed": cites(named_cls["stereo"]),
+        "CiteThermalNamed": cites(named_cls["thermal_ir"]),
+        "CiteKinect": cites(ids_with("Azure Kinect")),
+        "CiteZivid": cites(x["record_id"] for x in rows if any(s[0] == "Zivid" for s in x.get("sensors", []))),
+        "CitePmd": cites(ids_with("pico flexx")),
+        "CiteRicoh": cites(ids_with("Theta")),
+        "CiteSpotCore": cites(comp_ids(("Boston Dynamics", "Spot CORE"))),
+        "CiteNUC": cites(comp_ids(("Intel", "NUC"))),
+    })
     pd.Series({k: str(v) for k, v in nums.items()}, name="value").to_csv(WORK_DIR / "products_numbers.csv")
 
     def block(title: str, c: Counter, maker_counts: Counter) -> list[str]:

@@ -52,6 +52,9 @@ InterAgreeMax,99
 InterKappaMin,0.45
 InterKappaMax,0.97
 InterKappaLowItems,"rci4 middleware version, rci8 success metric, cap real world validation"
+RetestN,87
+RetestMin,90
+RetestMax,100
 HumanAgreeMin,65
 HumanAgreeMax,100
 HumanAgreeLowItem,real world validation

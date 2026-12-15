@@ -197,6 +197,13 @@ def main() -> None:
     nums.update(InterAgreeMin=f"{100 * inter['agreement'].min():.0f}", InterAgreeMax=f"{100 * inter['agreement'].max():.0f}",
                 InterKappaMin=f"{kap.min():.2f}", InterKappaMax=f"{kap.max():.2f}",
                 InterKappaLowItems=", ".join(inter.loc[kap < 0.6, "item"].str.replace("_", " ")))
+    # Same-model retest: pass A ran the checklist prompt twice on the earlier
+    # studies, before and after amendment A1. Item 9 changed wording, so only
+    # items 1-8 are a retest.
+    retest = pd.read_csv(WORK_DIR / "agreement_amendment_A1_effect.csv")
+    retest = retest[retest["item"] != "rci9_artifact"]
+    nums.update(RetestN=int(retest["n"].max()), RetestMin=f"{100 * retest['agreement'].min():.0f}",
+                RetestMax=f"{100 * retest['agreement'].max():.0f}")
     acc = pd.read_csv(WORK_DIR / "validation_accuracy.csv")
     acc = acc[(acc["pass"].astype(str) == "A") & (acc["type"] == "binary") & ~acc["item"].str.endswith("__blind")]
     nums.update(HumanAgreeMin=f"{100 * acc['agreement'].min():.0f}", HumanAgreeMax=f"{100 * acc['agreement'].max():.0f}",
