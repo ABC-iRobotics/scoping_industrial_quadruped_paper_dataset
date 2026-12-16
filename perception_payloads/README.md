@@ -6,7 +6,7 @@ of how fully studies report them. It extends the earlier SISY 2026 review whose
 data are in the root of this repository.
 
 - **Protocol and amendment log:** OSF, <https://osf.io/r8zs6/overview>, and
-  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A18).
+  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A19).
 - **Search strings as executed:** `protocol/round2_search_strategy.md`.
 
 ## Contents

@@ -4,7 +4,7 @@ This document describes how the charting table `data/charting_v2.xlsx` was
 produced and how accurate the pipeline that produced it was measured to be. It
 belongs to the scoping review of optical perception payloads on industrial
 quadruped robots, whose protocol is registered on OSF
-(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A18
+(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A19
 in `protocol/osf_amendment_log.md`). The article reports the review; this
 document reports the method in the detail the article leaves out.
 
@@ -49,7 +49,9 @@ token for token. The outputs used are the ones in `data/pipeline/`.
 The backend build was not recorded at run time. When it was checked on
 26 October 2026, after the runs, the responses carried the system fingerprints
 `b9371-f12cc6d0f` for `gpt-oss:120b` and `b11332-869034b4b` for
-`Qwen3.8-Flash-Next`. When the model metadata were queried on 15 December 2026,
+`Qwen3.8-Flash-Next`. By 15 December 2026 the fingerprint of
+`Qwen3.8-Flash-Next` had changed to `b1-5d4c8eeb2`, so these need not be the
+builds that produced the codes (A19). When the model metadata were queried on 15 December 2026,
 both models were reached through an OpenAI-compatible connection of the
 endpoint, with input limits of 131,072 and 262,144 tokens, and the metadata
 gave neither a parameter count nor a quantization for either model.

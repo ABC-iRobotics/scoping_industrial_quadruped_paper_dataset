@@ -709,3 +709,33 @@ corrections, LiDAR is reported in 60 studies instead of 59, stereo cameras in
 10 instead of 9 and monocular cameras in 46 instead of 47, and the figures
 derived from these counts change accordingly. The charting table before the
 corrections is the one in release `v2.1-perception`.
+
+### A19 - 16 December 2026: backend build not recorded at run time; endpoint description corrected
+
+**Change.** Section 8 states that the backend build and the server-side
+sampling defaults are recorded at run time. They were not: the run scripts did
+not record the system fingerprint returned with each response, and the
+server-side defaults are not known. The fingerprints were first checked on
+26 October 2026, after all extraction runs (`b9371-f12cc6d0f` for
+`gpt-oss:120b`, `b11332-869034b4b` for `Qwen3.8-Flash-Next`). By 15 December
+2026 the fingerprint of `Qwen3.8-Flash-Next` had changed to `b1-5d4c8eeb2`, so
+the fingerprints checked after the runs need not be those of the builds that
+produced the codes.
+
+Section 8 also describes the endpoint as an Open WebUI/Ollama endpoint. When
+the model metadata were queried on 15 December 2026, the endpoint reached both
+models through an OpenAI-compatible connection and listed no Ollama model.
+Which software serves the models behind that connection is not reported.
+
+**Why.** The run scripts were adapted from the earlier review's pipeline,
+which did not record the fingerprint either, and the endpoint description was
+taken from that pipeline's documentation without being checked.
+
+**When.** The fingerprints were first checked on 26 October 2026 and the model
+metadata on 15 December 2026, both after all runs. Logged on 16 December 2026.
+
+**Consequence.** No code and no reported figure changes. The run parameters on
+record are the sampling parameters in the front matter of each prompt and the
+overrides printed in the run logs (A9). The manuscript states that the build
+was not recorded and that the endpoint reports neither the quantization of the
+models nor the parameter count of `Qwen3.8-Flash-Next`.
