@@ -412,3 +412,29 @@ record are the sampling parameters in the front matter of each prompt and the
 overrides printed in the run logs (A9). The manuscript states that the build
 was not recorded and that the endpoint reports neither the quantization of the
 models nor the parameter count of `Qwen3.8-Flash-Next`.
+
+### A20 - 17 December 2026: one evaluation setting corrected from simulated to real
+
+**Change.** One study (`paper003`) was charted as evaluated in simulation
+only. Its five experiments ran a physical Deep Robotics X30 Pro quadruped, an
+Amovlab SU17 UAV and a charging station on a staged 200 m² construction site
+section, which the paper calls a simulated construction environment. The
+extraction prompt defines `real` as physical hardware in a physical setting and
+`simulated` as a simulator or otherwise digital environment, so the setting
+was recoded as real.
+
+**Why.** Both passes and the blind reference coding read the word "simulated"
+literally. The corrected code follows the written definition. The other four
+studies charted as simulation-only were checked by a search of their full
+texts; each evaluates in a simulator only (PyBullet, Gazebo or Unity).
+
+**When.** After the data had been seen. P.Z. decided the correction on
+17 December 2026 after rereading the full text. The blind reference coding in
+the validation file is left as coded, and the studies charted as real, both or
+unclear were not rechecked.
+
+**Consequence.** A real evaluation setting is reported for 60 studies instead
+of 59 and a simulation-only setting for 4 instead of 5; all four come from the
+earlier review and fail the current eligibility criteria. No other reported
+figure changes. The correction is listed in the column `correction` of the
+charting table; the table before it is the one in release `v2.4-perception`.

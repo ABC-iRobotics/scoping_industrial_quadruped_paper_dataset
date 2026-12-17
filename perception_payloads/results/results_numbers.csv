@@ -24,11 +24,11 @@ CompLaptopWorkstation,10
 CompVendorIntegrated,5
 CompNone,57
 SecMulti,3
-EnvReal,59
+EnvReal,60
 EnvBoth,38
-EnvSim,5
+EnvSim,4
 EnvUnclear,5
-EnvSimRoundOne,5
+EnvSimRoundOne,4
 EnvSimFails,4
 VenueConferencePct,52
 CiteInstrument,"\cite{inc:paper016,inc:paper027,inc:paper048,inc:paper055,inc:paper062,inc:paper071,inc:r2-1437}"

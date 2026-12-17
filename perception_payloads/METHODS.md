@@ -4,7 +4,7 @@ This document describes how the charting table `data/charting_v2.xlsx` was
 produced and how accurate the pipeline that produced it was measured to be. It
 belongs to the scoping review of optical perception payloads on industrial
 quadruped robots, whose protocol is registered on OSF
-(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A19
+(<https://osf.io/r8zs6/overview>; `protocol/osf_protocol.md`, deviations A1–A20
 in `protocol/osf_amendment_log.md`). The article reports the review; this
 document reports the method in the detail the article leaves out.
 
@@ -144,7 +144,7 @@ their code is final. Where they disagree, or one pass is incomplete, the
 reviewer's adjudicated code is final. Two human sources take precedence: the
 re-adjudication with context (A11) and, for the validation studies, the
 reviewer's blind codes. The column `code_source` of the charting table records
-which applied. Three codes were corrected after the data had been seen (A16);
+which applied. Three codes (A16) and one evaluation setting (A20) were corrected after the data had been seen;
 they are listed in the column `correction`.
 
 **Adjudication.** The reviewer decided each disagreement from the item's

@@ -6,7 +6,7 @@ of how fully studies report them. It extends the earlier SISY 2026 review whose
 data are in the root of this repository.
 
 - **Protocol and amendment log:** OSF, <https://osf.io/r8zs6/overview>, and
-  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A19).
+  `protocol/osf_protocol.md`, `protocol/osf_amendment_log.md` (deviations A1–A20).
 - **Search strings as executed:** `protocol/round2_search_strategy.md`.
 
 ## Contents
@@ -35,7 +35,7 @@ their coding did not change, so the column names keep the registered prefix:
   keeps the reading under which a product family without its variant also
   counts.
 - `correction`: codes the reviewer corrected after the data had been seen
-  (amendment A16), each with its reason.
+  (amendments A16 and A20), each with its reason.
 - `optical_sensors_source`: where the sensor string comes from; `manual (P.Z.,
   date)` marks the two strings the reviewer corrected (amendments A16 and A18).
 - `sensor_specificity`, `compute_specificity`: the pass A extraction output,
@@ -49,7 +49,7 @@ their coding did not change, so the column names keep the registered prefix:
 ## Reproducing the analysis
 
 `code/scripts/42_build_final.py` rebuilds the charting table from the pass
-records and the human decisions, including the corrections of A16 and the
+records and the human decisions, including the corrections of A16 and A20 and the
 strict reading of A17. `50_results.py`, `51_pipeline_accuracy.py`,
 `52_tables.py` and `40_emit_numbers.py` regenerate every reported number from
 it, `56_tikz_figures.py` draws the figures as TikZ, and `58_products.py`

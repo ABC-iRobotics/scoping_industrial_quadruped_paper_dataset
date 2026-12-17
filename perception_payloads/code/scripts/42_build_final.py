@@ -81,6 +81,17 @@ SENSOR_STRING_CORRECTION = {
                  "the Velodyne VLP-16 mounted on the robot, the basis of the adjudicated item 2, "
                  "was missing from the pass A string", "15 Dec 2026"),
 }
+# Amendment A20. Both passes and the blind reference coding read the study's
+# "simulated construction environment" as a simulation. The paper tests a
+# physical Deep Robotics X30 Pro, an Amovlab SU17 UAV and a charging station on
+# a 200 m2 construction site section (Section IV), so it is physical hardware in
+# a physical setting, which the prompt defines as real. The blind reference
+# coding in the validation file is left as coded.
+ENV_KIND_CORRECTION = {
+    "paper003": ("real", "simulated -> real: physical X30 Pro, SU17 UAV and charging station on a "
+                         "200 m2 construction site section; its 'simulated construction environment' "
+                         "is a physical mock-up, not a simulator (P.Z., 17 Dec 2026, A20)"),
+}
 
 
 def as_bool(v):
@@ -189,6 +200,9 @@ def main() -> None:
     for col in ("optical_sensors_raw", "onboard_computer_raw", "sensor_specificity",
                 "compute_specificity", "eval_environment_kind", "status", "doc_pages"):
         final[col] = a_rci[col]
+    for sid, (val, why) in ENV_KIND_CORRECTION.items():
+        final.at[sid, "eval_environment_kind"] = val
+        final.at[sid, "correction"] = (final.at[sid, "correction"] + f" eval_environment_kind: {why};").strip()
     for col in ("industry_sector_raw", "high_level_goal_raw", "ai_ml_solutions_raw"):
         final[col] = a_cap[col]
 
