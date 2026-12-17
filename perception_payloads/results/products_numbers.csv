@@ -10,7 +10,7 @@ ProdPlatTopThree,67
 ProdSensDistinct,37
 ProdSensMakers,23
 ProdSensIntel,22
-ProdSensVelodyne,14
+ProdSensVelodyne,12
 ProdSensOuster,9
 ProdSensLeica,6
 ProdSensHesai,2
@@ -27,8 +27,8 @@ PlatCompUnitreePct,44
 PlatCompSpotPct,26
 PlatCompANYmalPct,18
 SPLidarN,60
-SPLidarNamed,31
-SPLidarPct,52
+SPLidarNamed,30
+SPLidarPct,50
 SPMonoN,46
 SPMonoNamed,7
 SPMonoPct,15
@@ -41,9 +41,9 @@ SPThermalPct,13
 SPStereoN,10
 SPStereoNamed,6
 SPStereoPct,60
-ProdSensOne,28
-ProdSensMulti,24
-SPThreeD,25
+ProdSensOne,29
+ProdSensMulti,23
+SPThreeD,23
 SPTwoD,3
 SPTls,11
 SPTlsConstr,6
@@ -60,7 +60,7 @@ SPDFourLate,10
 SPOusterEarly,2
 SPOusterLate,7
 SPOusterSpot,3
-SPCoreMakers,35
+SPCoreMakers,34
 CiteTls,"\cite{inc:paper014,inc:paper040,inc:paper053,inc:paper057,inc:paper061,inc:paper064,inc:paper070,inc:paper082,inc:r2-0477,inc:r2-0740,inc:r2-0745}"
 CiteTlsConstr,"\cite{inc:paper053,inc:paper057,inc:paper061,inc:paper070,inc:r2-0740,inc:r2-0745}"
 CiteTwoD,"\cite{inc:paper041,inc:paper086,inc:r2-0745}"

@@ -257,6 +257,12 @@ def main() -> None:
     if no_product:
         print("WARNING: S2 positive without a recognizable product:", [x["record_id"] for x in no_product])
 
+    # A manufacturer named without a model ("Velodyne LiDAR") is listed as
+    # "model not stated" but does not count as a named sensor product: item S2
+    # and the Named column need make and model, or a product family (A10).
+    def named(s: tuple[str, str]) -> bool:
+        return not s[0].startswith("No product") and s[1] != "model not stated"
+
     plat = Counter(x["platform"] for x in rows if x.get("platform"))
     sens = Counter(s for x in rows for s in x.get("sensors", []))
     comp = Counter(x["computer"] for x in rows if x.get("computer"))
@@ -273,6 +279,8 @@ def main() -> None:
         for x in rows:
             v = x.get(key)
             vals = v if isinstance(v, list) else ([v] if v else [])
+            if key == "sensors":
+                vals = [s for s in vals if named(s)]
             for maker in {s[0] for s in vals}:
                 m[maker] += 1
         return m
@@ -319,6 +327,8 @@ def main() -> None:
             if cls not in classes:
                 raise SystemExit(f"ERROR: {sid} names {prod} ({cls}) but its modality coding is {classes}")
             by_cls[cls][prod] += 1
+            if not named(prod):
+                continue
             named_cls[cls].add(sid)
             if group:
                 group_ids.setdefault(group, set()).add(sid)
@@ -354,7 +364,7 @@ def main() -> None:
         nums[f"SP{k}N"] = with_cls[cls]
         nums[f"SP{k}Named"] = len(named_cls[cls])
         nums[f"SP{k}Pct"] = f"{100 * len(named_cls[cls]) / with_cls[cls]:.0f}"
-    n_prod = Counter(len([s for s in x.get("sensors", []) if not s[0].startswith("No product")]) for x in rows if x.get("sensors"))
+    n_prod = Counter(len([s for s in x.get("sensors", []) if named(s)]) for x in rows if x.get("sensors"))
     sectors = {sid: set(str(r.loc[sid, "sector_classes"]).split("; ")) for sid in r.index}
     tls = group_ids.get("terrestrial laser scanner", set())
     nums.update({
@@ -371,7 +381,7 @@ def main() -> None:
     def ids_with(model: str) -> list[str]:
         return [x["record_id"] for x in rows if any(model in s[1] for s in x.get("sensors", []))]
     vlp, d435, ouster = ids_with("VLP-16"), ids_with("D435"), [x["record_id"] for x in rows
-                                                              if any(s[0] == "Ouster" for s in x.get("sensors", []))]
+                                                              if any(s[0] == "Ouster" and named(s) for s in x.get("sensors", []))]
     early = {sid for sid in r.index if int(r.loc[sid, "Year"]) < 2024}
     nums.update({
         "SPVlpAnymal": sum(maker.get(i) == "ANYbotics" for i in vlp),
@@ -380,7 +390,8 @@ def main() -> None:
         "SPOusterEarly": sum(i in early for i in ouster), "SPOusterLate": sum(i not in early for i in ouster),
         "SPOusterSpot": sum(maker.get(i) == "Boston Dynamics" for i in ouster),
         # studies whose named sensors include Intel, Velodyne or Ouster
-        "SPCoreMakers": sum(any(s[0] in ("Intel", "Velodyne", "Ouster") for s in x.get("sensors", [])) for x in rows),
+        "SPCoreMakers": sum(any(s[0] in ("Intel", "Velodyne", "Ouster") and named(s) for s in x.get("sensors", []))
+                            for x in rows),
     })
 
     # citation lists behind the small product counts in the text, as CiteInstrument
